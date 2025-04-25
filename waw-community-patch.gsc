@@ -24,8 +24,14 @@
 
 init()
 {
-    // replace vanilla functions
-    replace_functions();
+    // fix campaign health regen abuse
+    replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
+
+    // add thread notify for when the health is incremented
+    //if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
+    {
+        replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
+    }
 
     // general info about the patch
     level.patch_version = "v1.0";
@@ -36,18 +42,6 @@ init()
 
     // wait til players have spawned
     level thread on_connect();
-}
-
-replace_functions()
-{
-    // fix campaign health regen abuse
-    replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
-
-    // add thread notify for when the health is incremented
-    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
-    {
-        replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
-    }
 }
 
 on_connect()
@@ -117,14 +111,18 @@ init_dvars()
     // timer customization
     init_dvar( "game_timer_x", -7 );
     init_dvar( "game_timer_y", 20 );
-    init_dvar( "game_timer_anchor", "right" );
+    init_dvar( "game_timer_horizontal_anchor", "right" );
+    init_dvar( "game_timer_vertical_anchor", "top" );
+    init_dvar( "game_timer_font_scale", 8 );
     init_dvar( "game_timer_r", 255 );
     init_dvar( "game_timer_g", 255 );
     init_dvar( "game_timer_b", 255 );
 
     init_dvar( "round_timer_x", -7 );
     init_dvar( "round_timer_y", 35 );
-    init_dvar( "round_timer_anchor", "right" );
+    init_dvar( "round_timer_horizontal_anchor", "right" );
+    init_dvar( "round_timer_vertical_anchor", "top" );
+    init_dvar( "round_timer_font_scale", 8 );
     init_dvar( "round_timer_r", 255 );
     init_dvar( "round_timer_g", 255 );
     init_dvar( "round_timer_b", 255 );
@@ -177,7 +175,9 @@ init_dvars()
     // game timer customization
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_x",                     "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_y",                     "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_anchor",                "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_horizontal_anchor",     "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_vertical_anchor",       "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_font_scale",            "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_r",                     "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_g",                     "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_b",                     "",                     false,                  ::update_timers );
@@ -185,7 +185,9 @@ init_dvars()
     // round timer customization
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_x",                    "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_y",                    "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_anchor",               "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_horizontal_anchor",    "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_vertical_anchor",      "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_font_scale",           "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_r",                    "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_g",                    "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_b",                    "",                     false,                  ::update_timers );
@@ -208,7 +210,7 @@ init_hud()
     update_timers(); // set timer positons and colors
 
     // insta round tracker
-    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
+    //if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
     {
         level thread insta_round_tracker();
     }
@@ -478,29 +480,23 @@ update_timers()
     game_timer_r = validate_color( GetDvarInt( "game_timer_r" ) / 255.0 );
     game_timer_g = validate_color( GetDvarInt( "game_timer_g" ) / 255.0 );
     game_timer_b = validate_color( GetDvarInt( "game_timer_b" ) / 255.0 );
-    game_timer_x = GetDvarInt( "game_timer_x" );
-    game_timer_y = GetDvarInt( "game_timer_y" );
-    game_timer_anchor = GetDvar( "game_timer_anchor" );
 
     level.game_timer_hud.color = ( game_timer_r, game_timer_g, game_timer_b );
-    level.game_timer_hud.x = game_timer_x;
-    level.game_timer_hud.y = game_timer_y;
-    level.game_timer_hud.alignX = game_timer_anchor;
-	level.game_timer_hud.horzAlign = game_timer_anchor;
+    level.game_timer_hud.x = GetDvarInt( "game_timer_x" );
+    level.game_timer_hud.y = GetDvarInt( "game_timer_y" );
+    level.game_timer_hud.alignX = GetDvar( "game_timer_horizontal_anchor" );
+	level.game_timer_hud.horzAlign = GetDvar( "game_timer_horizontal_anchor" );
 
     // round timer
     round_timer_r = validate_color( GetDvarInt( "round_timer_r" ) / 255.0 );
     round_timer_g = validate_color( GetDvarInt( "round_timer_g" ) / 255.0 );
     round_timer_b = validate_color( GetDvarInt( "round_timer_b" ) / 255.0 );
-    round_timer_x = GetDvarInt( "round_timer_x" );
-    round_timer_y = GetDvarInt( "round_timer_y" );
-    round_timer_anchor = GetDvar( "round_timer_anchor" );
 
     level.round_timer_hud.color = ( round_timer_r, round_timer_g, round_timer_b );
-    level.round_timer_hud.x = round_timer_x;
-    level.round_timer_hud.y = round_timer_y;
-    level.round_timer_hud.alignX = round_timer_anchor;
-	level.round_timer_hud.horzAlign = round_timer_anchor;
+    level.round_timer_hud.x = GetDvarInt( "round_timer_x" );
+    level.round_timer_hud.y = GetDvarInt( "round_timer_y" );
+    level.round_timer_hud.alignX = GetDvar( "round_timer_horizontal_anchor" );
+	level.round_timer_hud.horzAlign = GetDvar( "round_timer_horizontal_anchor" );
 }
 
 create_fixed_waffe_hud()
@@ -564,12 +560,14 @@ insta_round_tracker()
     while ( true )
     {
         level waittill ( "zombie_health_calculated" );
+
+        IPrintLn("gay");
         
         // calculate the next two rounds
         next_round_health = simulate_round_health( 1 );
         second_round_health = simulate_round_health( 2 );
 
-        if ( GetDvar( "insta_tracker" ) == "1" && GetDvarInt( "insta_tracker_start" ) >= level.round_number )
+        if ( GetDvar( "insta_tracker" ) == "1" )
         {
             // check if current round is an insta
             if ( level.zombie_health <= 0 )
