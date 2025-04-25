@@ -28,7 +28,7 @@ init()
     replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
 
     // add thread notify for when the health is incremented
-    //if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
+    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
     {
         replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
     }
@@ -41,6 +41,23 @@ init()
 
     // wait til players have spawned
     level thread on_connect();
+}
+
+setup()
+{
+    level endon( "end_game" );
+    
+    // general info about the patch
+    level.patch_version = "v1.0";
+    level.first_room = false;
+
+    // fixed waffe vars
+    level.fixed_waffe_locked = false;
+    level.fixed_waffe_value = GetDvar( "g_fix_tesla_bug" );
+
+    // display insta rounds
+    init_dvar( "insta_tracker", "1" );
+    init_dvar( "insta_tracker_start", 162 ); 
 }
 
 on_connect()
@@ -84,23 +101,6 @@ on_player_spawned()
     ########################################################################################################################
 
 */
-
-setup()
-{
-    level endon( "end_game" );
-    
-    // general info about the patch
-    level.patch_version = "v1.0";
-    level.first_room = false;
-
-    // fixed waffe vars
-    level.fixed_waffe_locked = false;
-    level.fixed_waffe_value = GetDvar( "g_fix_tesla_bug" );
-
-    // display insta rounds
-    init_dvar( "insta_tracker", "1" );
-    init_dvar( "insta_tracker_start", 162 ); 
-}
 
 init_dvars()
 {
@@ -210,7 +210,7 @@ init_hud()
     update_timers(); // set timer positons and colors
 
     // insta round tracker
-    //if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
+    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
     {
         level thread insta_round_tracker();
     }
