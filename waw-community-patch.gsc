@@ -397,18 +397,6 @@ print_watermark_messages()
 
     // show checksums
     level thread display_checksums();
-
-    if ( should_move_game_timer() )
-    {
-        level.game_timer_hud.x = 5;
-        level.game_timer_hud.y = 25;
-    }
-
-    if ( should_move_round_timer() )
-    {
-        level.round_timer_hud.x = 5;
-        level.round_timer_hud.y = 40;
-    }
 }
 
 create_game_timer_hud()
@@ -744,16 +732,6 @@ is_round_over()
     }
 
     return true;
-}
-
-should_move_game_timer()
-{
-    return GetDvar( "game_timer_x" ) == "5" && GetDvar( "game_timer_y" ) == "80" && GetDvar( "game_timer_anchor" ) == "left";
-}
-
-should_move_round_timer()
-{
-    return GetDvar( "round_timer_x" ) == "5" && GetDvar( "round_timer_y" ) == "95" && GetDvar( "round_timer_anchor" ) == "left";
 }
 
 /*
