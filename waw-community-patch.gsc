@@ -24,17 +24,12 @@
 
 init()
 {
-    // fix campaign health regen abuse
-    replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
+    // replace vanilla functions
+    replace_functions();
 
-    // add thread notify for when the health is incremented
-    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
-    {
-        replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
-    }
-
-    // setup level vars
-    thread setup();
+    // general info about the patch
+    level.patch_version = "v1.0";
+    level.first_room = false;
 
     // watch certain dvars
     thread init_dvars();
@@ -43,21 +38,16 @@ init()
     level thread on_connect();
 }
 
-setup()
+replace_functions()
 {
-    level endon( "end_game" );
-    
-    // general info about the patch
-    level.patch_version = "v1.0";
-    level.first_room = false;
+    // fix campaign health regen abuse
+    replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
 
-    // fixed waffe vars
-    level.fixed_waffe_locked = false;
-    level.fixed_waffe_value = GetDvar( "g_fix_tesla_bug" );
-
-    // display insta rounds
-    init_dvar( "insta_tracker", "1" );
-    init_dvar( "insta_tracker_start", 162 ); 
+    // add thread notify for when the health is incremented
+    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
+    {
+        replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
+    }
 }
 
 on_connect()
@@ -105,6 +95,14 @@ on_player_spawned()
 init_dvars()
 {
     level endon( "end_game" );
+
+    // fixed waffe vars
+    level.fixed_waffe_locked = false;
+    level.fixed_waffe_value = GetDvar( "g_fix_tesla_bug" );
+
+    // display insta rounds
+    init_dvar( "insta_tracker", "1" );
+    init_dvar( "insta_tracker_start", 162 ); 
 
     // set custom dvar for backspeed
     if ( level.first_room == true )
