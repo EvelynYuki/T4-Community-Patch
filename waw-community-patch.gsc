@@ -24,14 +24,7 @@
 
 init()
 {
-    // fix campaign health regen abuse
-    replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
-
-    // add thread notify for when the health is incremented
-    //if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
-    {
-        replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
-    }
+    replace_functions();
 
     // general info about the patch
     level.patch_version = "v1.0";
@@ -42,6 +35,18 @@ init()
 
     // wait til players have spawned
     level thread on_connect();
+}
+
+replace_functions()
+{
+    // fix campaign health regen abuse
+    replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
+
+    // add thread notify for when the health is incremented
+    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
+    {
+        replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
+    }
 }
 
 on_connect()
@@ -114,6 +119,7 @@ init_dvars()
     init_dvar( "game_timer_horizontal_anchor", "right" );
     init_dvar( "game_timer_vertical_anchor", "top" );
     init_dvar( "game_timer_font_scale", 8 );
+    init_dvar( "game_timer_font", "default" );
     init_dvar( "game_timer_r", 255 );
     init_dvar( "game_timer_g", 255 );
     init_dvar( "game_timer_b", 255 );
@@ -123,9 +129,16 @@ init_dvars()
     init_dvar( "round_timer_horizontal_anchor", "right" );
     init_dvar( "round_timer_vertical_anchor", "top" );
     init_dvar( "round_timer_font_scale", 8 );
+    init_dvar( "round_timer_font", "default" );
     init_dvar( "round_timer_r", 255 );
     init_dvar( "round_timer_g", 255 );
     init_dvar( "round_timer_b", 255 );
+
+    // make sure the timer positions dont get conflicted with the debug text
+    if ( GetDvar( "cg_debugInfoCornerOffset" ) == "0 0" )
+    {
+        SetDvar( "cg_debugInfoCornerOffset", "-90 0" );
+    }
 
     // dvar_name, expected_value, reset_value, change_func
     dvar_queue = [];
@@ -145,9 +158,6 @@ init_dvars()
     dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapReloadMultiplier",        "0.5",                  true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapRateMultiplier",          "0.75",                 true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "player_burstFireCooldown",         "0.2",                  true,                   undefined );
-    
-    // make sure the timer positions dont get conflicted with the debug text
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_debugInfoCornerOffset",         "-90 0",                true,                   undefined );
 
     // force certain pluto things to off
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_disable_zombie_grab",            "0",                    true,                   undefined );
@@ -178,6 +188,7 @@ init_dvars()
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_horizontal_anchor",     "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_vertical_anchor",       "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_font_scale",            "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_font",                  "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_r",                     "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_g",                     "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_b",                     "",                     false,                  ::update_timers );
@@ -188,6 +199,7 @@ init_dvars()
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_horizontal_anchor",    "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_vertical_anchor",      "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_font_scale",           "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_font",                 "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_r",                    "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_g",                    "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_b",                    "",                     false,                  ::update_timers );
@@ -410,12 +422,7 @@ create_game_timer_hud()
     }
 
     level.game_timer_hud = create_simple_hud();
-	level.game_timer_hud.alignY = "top";
-	level.game_timer_hud.vertAlign = "top";
 	level.game_timer_hud.alpha = 1;
-	level.game_timer_hud.fontScale = 8;
-	level.game_timer_hud.font = "default";
-    level.game_timer_hud.foreground = true;
     level.game_timer_hud SetTimerUp(0);
 }
 
@@ -430,12 +437,7 @@ create_round_timer_hud()
     }
     
     level.round_timer_hud = create_simple_hud();
-	level.round_timer_hud.alignY = "top";
-	level.round_timer_hud.vertAlign = "top";
 	level.round_timer_hud.alpha = 1;
-	level.round_timer_hud.fontScale = 8;
-	level.round_timer_hud.font = "default";
-    level.round_timer_hud.foreground = true;
     level.round_timer_hud SetText( "0:00" );
 }
 
@@ -469,7 +471,7 @@ round_timer_think()
             wait 0.05;
         }
 
-        level.round_timer_hud SetTimerUp(0);
+        level.round_timer_hud SetTimerUp( 0 );
         wait 0.05;
     }
 }
@@ -486,6 +488,10 @@ update_timers()
     level.game_timer_hud.y = GetDvarInt( "game_timer_y" );
     level.game_timer_hud.alignX = GetDvar( "game_timer_horizontal_anchor" );
 	level.game_timer_hud.horzAlign = GetDvar( "game_timer_horizontal_anchor" );
+    level.game_timer_hud.alignY = GetDvar( "game_timer_vertical_anchor" );
+	level.game_timer_hud.vertAlign = GetDvar( "game_timer_vertical_anchor" );
+    level.game_timer_hud.fontScale = GetDvarInt( "game_timer_font_scale" );
+	level.game_timer_hud.font = GetDvar( "game_timer_font" );
 
     // round timer
     round_timer_r = validate_color( GetDvarInt( "round_timer_r" ) / 255.0 );
@@ -496,7 +502,11 @@ update_timers()
     level.round_timer_hud.x = GetDvarInt( "round_timer_x" );
     level.round_timer_hud.y = GetDvarInt( "round_timer_y" );
     level.round_timer_hud.alignX = GetDvar( "round_timer_horizontal_anchor" );
-	level.round_timer_hud.horzAlign = GetDvar( "round_timer_horizontal_anchor" );
+    level.round_timer_hud.horzAlign = GetDvar( "round_timer_horizontal_anchor" );
+    level.round_timer_hud.alignY = GetDvar( "round_timer_vertical_anchor" );
+	level.round_timer_hud.vertAlign = GetDvar( "round_timer_vertical_anchor" );
+    level.round_timer_hud.fontScale = GetDvarInt( "round_timer_font_scale" );
+	level.round_timer_hud.font = GetDvar( "round_timer_font" );
 }
 
 create_fixed_waffe_hud()
@@ -560,8 +570,6 @@ insta_round_tracker()
     while ( true )
     {
         level waittill ( "zombie_health_calculated" );
-
-        IPrintLn("gay");
         
         // calculate the next two rounds
         next_round_health = simulate_round_health( 1 );
@@ -592,17 +600,6 @@ insta_round_tracker()
 
         wait 0.05;
     }
-}
-
-simulate_round_health( rounds )
-{
-    health = level.zombie_health;
-
-    for ( i = 0; i < rounds; i++ ) {
-        health += Int( health * level.zombie_vars["zombie_health_increase_percent"] );
-    }
-
-    return health;
 }
 
 set_backspeed()
@@ -679,6 +676,17 @@ get_plutonium_version()
     parsed = getSubStr( version, 28, 32 );
     
     return int( parsed );
+}
+
+simulate_round_health( rounds )
+{
+    health = level.zombie_health;
+
+    for ( i = 0; i < rounds; i++ ) {
+        health += Int( health * level.zombie_vars["zombie_health_increase_percent"] );
+    }
+
+    return health;
 }
 
 init_dvar( name, value )
