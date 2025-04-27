@@ -45,7 +45,7 @@ replace_functions()
     // add thread notify for when the health is incremented
     if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
     {
-        replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
+        //replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
     }
 }
 
@@ -100,8 +100,8 @@ init_dvars()
     level.fixed_waffe_value = GetDvar( "g_fix_tesla_bug" );
 
     // display insta rounds
-    init_dvar( "insta_tracker", "1" );
-    init_dvar( "insta_tracker_start", 162 ); 
+    //init_dvar( "insta_tracker", "1" );
+    //init_dvar( "insta_tracker_start", 162 ); 
 
     // set custom dvar for backspeed
     if ( level.first_room == true )
@@ -224,7 +224,7 @@ init_hud()
     // insta round tracker
     //if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
     {
-        level thread insta_round_tracker();
+        //level thread insta_round_tracker();
     }
 
     // if its already enabled, let's just create the hud
