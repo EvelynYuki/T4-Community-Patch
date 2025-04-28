@@ -41,12 +41,6 @@ replace_functions()
 {
     // fix campaign health regen abuse
     replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
-
-    // add thread notify for when the health is incremented
-    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
-    {
-        //replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
-    }
 }
 
 on_connect()
@@ -98,10 +92,6 @@ init_dvars()
     // fixed waffe vars
     level.fixed_waffe_locked = false;
     level.fixed_waffe_value = GetDvar( "g_fix_tesla_bug" );
-
-    // display insta rounds
-    //init_dvar( "insta_tracker", "1" );
-    //init_dvar( "insta_tracker_start", 162 ); 
 
     // set custom dvar for backspeed
     if ( level.first_room == true )
@@ -220,12 +210,6 @@ init_hud()
     level thread round_timer_think();
 
     update_timers(); // set timer positons and colors
-
-    // insta round tracker
-    //if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
-    {
-        //level thread insta_round_tracker();
-    }
 
     // if its already enabled, let's just create the hud
     if ( level.first_room == false && level.script == "nazi_zombie_factory" && GetDvar( "g_fix_tesla_bug" ) == "1" )
@@ -558,50 +542,6 @@ destroy_fixed_waffe_hud()
     }
 }
 
-// this function handles the insta round tracking
-// it will tell you:
-// - if the current round is an insta
-// - if the next round is an insta
-// - if both the next round and the round after are instas
-insta_round_tracker()
-{
-    level endon( "end_game" );
-
-    while ( true )
-    {
-        level waittill ( "zombie_health_calculated" );
-        
-        // calculate the next two rounds
-        next_round_health = simulate_round_health( 1 );
-        second_round_health = simulate_round_health( 2 );
-
-        if ( GetDvar( "insta_tracker" ) == "1" )
-        {
-            // check if current round is an insta
-            if ( level.zombie_health <= 0 )
-            {
-                IPrintLn( "^6This round is an insta." );
-            }
-
-            // check the next round health
-            if ( next_round_health <= 0 )
-            {
-                // check the round after the next
-                if ( second_round_health <= 0 )
-                {
-                    IPrintLn( "^6The next two rounds will be instas." );
-                }
-                else
-                {
-                    IPrintLn( "^6The next round will be an insta." );
-                }
-            }
-        }
-
-        wait 0.05;
-    }
-}
-
 set_backspeed()
 {
     players = get_players();
@@ -676,17 +616,6 @@ get_plutonium_version()
     parsed = getSubStr( version, 28, 32 );
     
     return int( parsed );
-}
-
-simulate_round_health( rounds )
-{
-    health = level.zombie_health;
-
-    for ( i = 0; i < rounds; i++ ) {
-        health += Int( health * level.zombie_vars["zombie_health_increase_percent"] );
-    }
-
-    return health;
 }
 
 init_dvar( name, value )
@@ -1192,20 +1121,4 @@ override_setSkill( reset, skill_override )
 	if( getdebugdvar( "replay_debug" ) == "1" )
 		println("File: _gameskill.gsc. Function: setSkill() - COMPLETE\n");
 	#/
-}
-
-override_calculate_health()
-{
-	// After round 10, get exponentially harder
-	if ( level.round_number >= 10 )
-	{
-		level.zombie_health += Int( level.zombie_health * level.zombie_vars["zombie_health_increase_percent"] );
-        level notify( "zombie_health_calculated" ); // notify the level that the health has been calculated
-		return;
-	}
-
-	if ( level.round_number > 1 )
-	{
-		level.zombie_health = Int( level.zombie_health + level.zombie_vars["zombie_health_increase"] ); 
-	}
 }
