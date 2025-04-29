@@ -131,6 +131,9 @@ init_dvars()
         SetDvar( "cg_debugInfoCornerOffset", "-90 0" );
     }
 
+    // game identifier drawing
+    SetDvar( "cg_drawIdentifier", "1" );
+
     // dvar_name, expected_value, reset_value, change_func
     dvar_queue = [];
 
@@ -153,6 +156,9 @@ init_dvars()
     // force certain pluto things to off
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_disable_zombie_grab",            "0",                    true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_resets",                     "0",                    true,                   undefined );
+
+    // force the game identifier on
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_drawIdentifier",                "1",                    true,                   undefined );
     
     // fixed waffe feature
     if ( level.script == "nazi_zombie_factory" && level.first_room == false )
