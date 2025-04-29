@@ -103,7 +103,7 @@ init_dvars()
         SetDvar( "fixed_backspeed", "1" );
     }
 
-    // timer customization
+    // game timer commands
     init_dvar( "game_timer_x", -7 );
     init_dvar( "game_timer_y", 20 );
     init_dvar( "game_timer_horizontal_anchor", "right" );
@@ -114,6 +114,7 @@ init_dvars()
     init_dvar( "game_timer_g", 255 );
     init_dvar( "game_timer_b", 255 );
 
+    // round timer commands
     init_dvar( "round_timer_x", -7 );
     init_dvar( "round_timer_y", 35 );
     init_dvar( "round_timer_horizontal_anchor", "right" );
@@ -133,7 +134,7 @@ init_dvars()
     // dvar_name, expected_value, reset_value, change_func
     dvar_queue = [];
 
-    // dvars from https://gitlab.com/EvelynYuki/Cheating-PSA/-/blob/main/pages/waw/Stealth-Cheating.md   
+    // dvars from https://gitlab.com/EvelynYuki/Cheating-PSA/-/blob/main/pages/waw/Stealth-Cheating.md
     dvar_queue[ dvar_queue.size ] = watch_dvar( "cl_noprint",                       "0",                    true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_chest_movable",              "1",                    true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "ai_disableSpawn",                  "0",                    true,                   undefined );
@@ -172,7 +173,7 @@ init_dvars()
         dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_backspeed",                  "1",                    false,                  ::set_backspeed );
     }
     
-    // game timer customization
+    // game timer watchers
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_x",                     "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_y",                     "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_horizontal_anchor",     "",                     false,                  ::update_timers );
@@ -183,7 +184,7 @@ init_dvars()
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_g",                     "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_b",                     "",                     false,                  ::update_timers );
     
-    // round timer customization
+    // round timer watchers
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_x",                    "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_y",                    "",                     false,                  ::update_timers );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_horizontal_anchor",    "",                     false,                  ::update_timers );
@@ -206,8 +207,7 @@ init_hud()
     level endon( "end_game" );
 
     create_game_timer_hud();
-    create_round_timer_hud();    
-    level thread round_timer_think();
+    create_round_timer_hud();
 
     update_timers(); // set timer positons and colors
 
@@ -423,6 +423,9 @@ create_round_timer_hud()
     level.round_timer_hud = create_simple_hud();
 	level.round_timer_hud.alpha = 1;
     level.round_timer_hud SetText( "0:00" );
+
+    // start the loop for the round timer
+    level thread round_timer_think();
 }
 
 round_timer_think()
