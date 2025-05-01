@@ -7,13 +7,10 @@ There are two patches, and each one is intended for use on specific categories.
 ## [First Rooms]()
 
 # Installing
-This is a Plutonium only patch, this will not work on Steam.
+Simply place the patch in `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
 
-If you have any other custom scripts in your folder, go ahead and remove them as they will conflict with this and also create game verification problems in a future Plutonium updates.
-
-1. Navigate to `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
-1. Place `waw-community-patch.gsc` or `waw-fr-community-patch.gsc` in the folder
-1. Run the game and load any map
+- This is a Plutonium only patch, this will not work on Steam.
+- If you have any other custom scripts in your folder, remove them as they will conflict and create game verification problems in future Plutonium updates.
 
 # Fixed Backspeed
 I have added the `fixed_backspeed` command to toggle fixed backspeed on and off:
