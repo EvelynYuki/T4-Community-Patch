@@ -93,7 +93,7 @@ init_dvars()
     level.fixed_waffe_locked = false;
     level.fixed_waffe_value = GetDvar( "g_fix_tesla_bug" );
 
-    // set custom dvar for backspeed
+    // set quick dvar for backspeed
     if ( level.first_room == true )
     {
         SetDvar( "fixed_backspeed", "0" );
@@ -124,6 +124,8 @@ init_dvars()
     init_dvar( "round_timer_r", 255 );
     init_dvar( "round_timer_g", 255 );
     init_dvar( "round_timer_b", 255 );
+
+    init_dvar( "disable_timers", 0 );
 
     // dvar_name, expected_value, reset_value, change_func
     dvar_queue = [];
@@ -177,6 +179,9 @@ init_dvars()
     {
         dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_backspeed",                  "1",                    false,                  ::set_backspeed );
     }
+
+    // dvar that people can use to remove hud to save vars later on in a game
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "disable_timers",                       "0",                    false,                  ::disable_timers );
     
     // game timer watchers
     dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_x",                         "",                     false,                  ::update_timers );
@@ -437,6 +442,7 @@ create_round_timer_hud()
 round_timer_think()
 {
     level endon( "end_game" );
+    level endon( "timers_destroyed" );
     
     while ( true )
     {
@@ -500,6 +506,27 @@ update_timers()
 	level.round_timer_hud.vertAlign = GetDvar( "round_timer_vertical_anchor" );
     level.round_timer_hud.fontScale = GetDvarInt( "round_timer_font_scale" );
 	level.round_timer_hud.font = GetDvar( "round_timer_font" );
+}
+
+disable_timers()
+{
+    if ( !IsDefined( level.game_timer_hud ) || !IsDefined( level.round_timer_hud ) )
+    {
+        SetDvar( "disable_timers", "0" );
+        return;
+    }
+
+    if ( GetDvar( "disable_timers" ) == "1" )
+    {
+        level.game_timer_hud destroy_hud();
+        level.game_timer_hud = undefined;
+
+        level.round_timer_hud destroy_hud();
+        level.round_timer_hud = undefined;
+
+        level notify( "timers_destroyed" );
+        SetDvar( "disable_timers", "0" );
+    }
 }
 
 create_fixed_waffe_hud()
