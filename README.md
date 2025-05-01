@@ -3,7 +3,7 @@ A patch for playing High Rounds, First Rooms, etc. on Call of Duty: World at War
 
 There are two patches, and each one is intended for use on specific categories.
 
-## [High Rounds & No Powers]()
+## [High Rounds, No Powers, Etc.]()
 ## [First Rooms]()
 
 # Installing
