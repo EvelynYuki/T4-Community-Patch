@@ -68,7 +68,7 @@ on_player_spawned()
     // toggle flashing of checksums on certain rounds
     level thread checksums_watcher();
 
-    // destroy the fixed waffe hud on round 10
+    // destroy the fixed waffe hud at the end of round 1
     if ( level.first_room == false && level.script == "nazi_zombie_factory" )
     {
         self thread fixed_waffe_watcher();
@@ -104,9 +104,9 @@ init_dvars()
     }
 
     // game timer commands
-    init_dvar( "game_timer_x", -7 );
-    init_dvar( "game_timer_y", 20 );
-    init_dvar( "game_timer_horizontal_anchor", "right" );
+    init_dvar( "game_timer_x", 5 );
+    init_dvar( "game_timer_y", 25 );
+    init_dvar( "game_timer_horizontal_anchor", "left" );
     init_dvar( "game_timer_vertical_anchor", "top" );
     init_dvar( "game_timer_font_scale", 8 );
     init_dvar( "game_timer_font", "default" );
@@ -115,9 +115,9 @@ init_dvars()
     init_dvar( "game_timer_b", 255 );
 
     // round timer commands
-    init_dvar( "round_timer_x", -7 );
-    init_dvar( "round_timer_y", 35 );
-    init_dvar( "round_timer_horizontal_anchor", "right" );
+    init_dvar( "round_timer_x", 5 );
+    init_dvar( "round_timer_y", 40 );
+    init_dvar( "round_timer_horizontal_anchor", "left" );
     init_dvar( "round_timer_vertical_anchor", "top" );
     init_dvar( "round_timer_font_scale", 8 );
     init_dvar( "round_timer_font", "default" );
@@ -125,48 +125,48 @@ init_dvars()
     init_dvar( "round_timer_g", 255 );
     init_dvar( "round_timer_b", 255 );
 
-    // make sure the timer positions dont get conflicted with the debug text
-    if ( GetDvar( "cg_debugInfoCornerOffset" ) == "0 0" )
-    {
-        SetDvar( "cg_debugInfoCornerOffset", "-90 0" );
-    }
-
-    // game identifier drawing
-    SetDvar( "cg_drawIdentifier", "1" );
-
     // dvar_name, expected_value, reset_value, change_func
     dvar_queue = [];
 
     // dvars from https://gitlab.com/EvelynYuki/Cheating-PSA/-/blob/main/pages/waw/Stealth-Cheating.md
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "cl_noprint",                       "0",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_chest_movable",              "1",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "ai_disableSpawn",                  "0",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "zombie_reachin_freq",              "50",                   true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "zombie_taunt_freq",                "5",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_hudDamageIconTime",             "2000",                 true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_reviveTriggerRadius",       "64",                   true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_box_explore_only",           "1",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "jump_height",                      "39",                   true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "jump_stepSize",                    "18",                   true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_clipSizeMultiplier",        "1",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapReloadMultiplier",        "0.5",                  true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapRateMultiplier",          "0.75",                 true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_burstFireCooldown",         "0.2",                  true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "cl_noprint",                           "0",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_chest_movable",                  "1",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "ai_disableSpawn",                      "0",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "zombie_reachin_freq",                  "50",                   true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "zombie_taunt_freq",                    "5",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_hudDamageIconTime",                 "2000",                 true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_reviveTriggerRadius",           "64",                   true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_box_explore_only",               "1",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "jump_height",                          "39",                   true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "jump_stepSize",                        "18",                   true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_clipSizeMultiplier",            "1",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapReloadMultiplier",            "0.5",                  true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapRateMultiplier",              "0.75",                 true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_burstFireCooldown",             "0.2",                  true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_sprintStrafeSpeedScale",        "0.667",                true,                   undefined );
 
     // force certain pluto things to off
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "g_disable_zombie_grab",            "0",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_resets",                     "0",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "g_disable_zombie_grab",                "0",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_resets",                         "0",                    true,                   undefined );
 
     // force the game identifier on
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_drawIdentifier",                "1",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_drawIdentifier",                    "1",                    true,                   undefined );
+
+    // make sure the game id position does not conflict with the debug text
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_debugInfoCornerOffset",             "0 20",                 true,                   undefined );
     
     // fixed waffe feature
     if ( level.script == "nazi_zombie_factory" && level.first_room == false )
     {
         dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_tesla_bug",                  "0",                    false,                  ::update_fixed_waffe_hud );
     }
+    else
+    {
+        // force off fixed waffe on other maps
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_tesla_bug",                  "0",                    true,                   undefined );
+    }
 
-    // disallow backspeed in first rooms 
+    // quick dvar for toggling backspeed, this feature is disallowed in first rooms
     if ( level.first_room == true )
     {
         dvar_queue[ dvar_queue.size ] = watch_dvar( "player_backSpeedScale",            "0.7",                  true,                   undefined );
@@ -175,31 +175,30 @@ init_dvars()
     }
     else
     {
-        // quick dvar for toggling backspeed
         dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_backspeed",                  "1",                    false,                  ::set_backspeed );
     }
     
     // game timer watchers
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_x",                     "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_y",                     "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_horizontal_anchor",     "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_vertical_anchor",       "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_font_scale",            "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_font",                  "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_r",                     "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_g",                     "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_b",                     "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_x",                         "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_y",                         "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_horizontal_anchor",         "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_vertical_anchor",           "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_font_scale",                "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_font",                      "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_r",                         "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_g",                         "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_b",                         "",                     false,                  ::update_timers );
     
     // round timer watchers
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_x",                    "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_y",                    "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_horizontal_anchor",    "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_vertical_anchor",      "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_font_scale",           "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_font",                 "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_r",                    "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_g",                    "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_b",                    "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_x",                        "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_y",                        "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_horizontal_anchor",        "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_vertical_anchor",          "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_font_scale",               "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_font",                     "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_r",                        "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_g",                        "",                     false,                  ::update_timers );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_b",                        "",                     false,                  ::update_timers );
 
     // look for specific dvar changes
     level thread dvar_watcher( dvar_queue );
@@ -214,10 +213,9 @@ init_hud()
 
     create_game_timer_hud();
     create_round_timer_hud();
+    update_timers();
 
-    update_timers(); // set timer positons and colors
-
-    // if its already enabled, let's just create the hud
+    // if fixed waffe is enabled at the start, create the hud
     if ( level.first_room == false && level.script == "nazi_zombie_factory" && GetDvar( "g_fix_tesla_bug" ) == "1" )
     {
         create_fixed_waffe_hud();
@@ -308,7 +306,7 @@ checksums_watcher()
 
         if ( level.round_number == next_checksum_round )
         {
-            level thread display_checksums();
+            level thread toggle_checksums( 2 );
             next_checksum_round += 10; // do this again in 10 rounds from now
         }
 
@@ -394,11 +392,13 @@ print_watermark_messages()
     // destroy the array
     messages = undefined;
 
-    // move the timers if their positions havent been changed
+    // make the timers visible
     wait 4.5;
+    level.game_timer_hud showElem();
+    level.round_timer_hud showElem();
 
     // show checksums
-    level thread display_checksums();
+    level thread toggle_checksums( 2 );
 }
 
 create_game_timer_hud()
@@ -412,7 +412,7 @@ create_game_timer_hud()
     }
 
     level.game_timer_hud = create_simple_hud();
-	level.game_timer_hud.alpha = 1;
+    level.game_timer_hud hideElem();
     level.game_timer_hud SetTimerUp(0);
 }
 
@@ -427,7 +427,7 @@ create_round_timer_hud()
     }
     
     level.round_timer_hud = create_simple_hud();
-	level.round_timer_hud.alpha = 1;
+	level.round_timer_hud hideElem();
     level.round_timer_hud SetText( "0:00" );
 
     // start the loop for the round timer
@@ -564,6 +564,9 @@ set_backspeed()
 
 toggle_backspeed()
 {
+    level endon( "end_game" );
+    self endon( "disconnect" );
+
     if ( GetDvar( "fixed_backspeed" ) == "1" )
     {
         self SetClientDvar( "player_backSpeedScale", 1 );
@@ -578,27 +581,48 @@ toggle_backspeed()
     }
 }
 
-display_checksums()
-{
-    level endon( "end_game" );
-    self endon( "disconnect" );
-
-    players = get_players();
-    
-    for ( i = 0; i < players.size; i++ )
-    {
-        players[i] thread toggle_checksums( 3 );
-        wait 0.05;
-    }
-}
-
 toggle_checksums( time )
 {
+    level endon( "end_game" );
+
     if ( GetDvar( "cg_drawChecksums" ) != "1" )
     {
-        self SetClientDvar( "cg_drawChecksums", "1" );
+        // make note of the dvars for the top right
+        draw_fps = GetDvar( "cg_drawFPS" );
+        draw_reset = GetDvar( "cg_drawReset" );
+        draw_script_usage = GetDvar( "cg_drawScriptUsage" );
+        draw_entity_usage = GetDvar( "cg_drawEntityUsage" );
+
+        if ( draw_fps != "0" )
+        {
+            SetDvar( "cg_drawFPS", "0" );
+        }
+
+        if ( draw_reset != "0" )
+        {
+            SetDvar( "cg_drawReset", "0" );
+        }
+
+        if ( draw_script_usage != "0" )
+        {
+            SetDvar( "cg_drawScriptUsage", "0" );
+        }
+
+        if ( draw_entity_usage != "0" )
+        {
+            SetDvar( "cg_drawEntityUsage", "0" );
+        }
+
+        // flash the checksums
+        SetDvar( "cg_drawChecksums", "1" );
         wait time;
-        self SetClientDvar( "cg_drawChecksums", "0" );
+        SetDvar( "cg_drawChecksums", "0" );
+
+        // reset the debug info dvars
+        SetDvar( "cg_drawFPS", draw_fps );
+        SetDvar( "cg_drawReset", draw_reset );
+        SetDvar( "cg_drawScriptUsage", draw_script_usage );
+        SetDvar( "cg_drawEntityUsage", draw_entity_usage );
     }
 }
 
