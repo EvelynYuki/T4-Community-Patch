@@ -15,18 +15,19 @@ If you have any other custom scripts in your folder, go ahead and remove them as
 1. Place `waw-community-patch.gsc` or `waw-fr-community-patch.gsc` in the folder
 1. Run the game and load any map
 
-# Features
-
-## Fixed Backspeed
+# Fixed Backspeed
 I have added the `fixed_backspeed` command to toggle fixed backspeed on and off:
 
 - Enabling: `fixed_backspeed 1`
 
 - Disabling: `fixed_backspeed 0`
 
-Fixed backspeed and this feature entirely is disabled on the First Rooms patch entirely.
+Fixed backspeed is entirely disabled on the First Rooms patch.
 
-There are also config commands to change both timers appearances without editing the script itself:
+# Timer Commands
+You can customize the timers positions and colors on the screen.
+
+You should probably put these in your config, you can find this at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
 
 ## Game Timer
 
