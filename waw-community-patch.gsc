@@ -587,42 +587,9 @@ toggle_checksums( time )
 
     if ( GetDvar( "cg_drawChecksums" ) != "1" )
     {
-        // make note of the dvars for the top right
-        draw_fps = GetDvar( "cg_drawFPS" );
-        draw_reset = GetDvar( "cg_drawReset" );
-        draw_script_usage = GetDvar( "cg_drawScriptUsage" );
-        draw_entity_usage = GetDvar( "cg_drawEntityUsage" );
-
-        if ( draw_fps != "0" )
-        {
-            SetDvar( "cg_drawFPS", "0" );
-        }
-
-        if ( draw_reset != "0" )
-        {
-            SetDvar( "cg_drawReset", "0" );
-        }
-
-        if ( draw_script_usage != "0" )
-        {
-            SetDvar( "cg_drawScriptUsage", "0" );
-        }
-
-        if ( draw_entity_usage != "0" )
-        {
-            SetDvar( "cg_drawEntityUsage", "0" );
-        }
-
-        // flash the checksums
         SetDvar( "cg_drawChecksums", "1" );
         wait time;
         SetDvar( "cg_drawChecksums", "0" );
-
-        // reset the debug info dvars
-        SetDvar( "cg_drawFPS", draw_fps );
-        SetDvar( "cg_drawReset", draw_reset );
-        SetDvar( "cg_drawScriptUsage", draw_script_usage );
-        SetDvar( "cg_drawEntityUsage", draw_entity_usage );
     }
 }
 
