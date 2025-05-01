@@ -27,7 +27,7 @@ Fixed backspeed is entirely disabled on the First Rooms patch.
 # Timer Commands
 You can customize the timers positions and colors on the screen.
 
-You should probably put these in your config, you can find this at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
+You should probably put these in your config at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
 
 ## Game Timer
 
