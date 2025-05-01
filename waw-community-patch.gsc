@@ -394,8 +394,8 @@ print_watermark_messages()
 
     // make the timers visible
     wait 4.5;
-    level.game_timer_hud showElem();
-    level.round_timer_hud showElem();
+    level.game_timer_hud.alpha = 1;
+    level.round_timer_hud.alpha = 1;
 
     // show checksums
     level thread toggle_checksums( 2 );
@@ -412,7 +412,7 @@ create_game_timer_hud()
     }
 
     level.game_timer_hud = create_simple_hud();
-    level.game_timer_hud hideElem();
+    level.game_timer_hud.alpha = 0;
     level.game_timer_hud SetTimerUp(0);
 }
 
@@ -427,7 +427,7 @@ create_round_timer_hud()
     }
     
     level.round_timer_hud = create_simple_hud();
-	level.round_timer_hud hideElem();
+	level.round_timer_hud.alpha = 0;
     level.round_timer_hud SetText( "0:00" );
 
     // start the loop for the round timer
