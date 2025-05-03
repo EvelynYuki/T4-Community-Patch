@@ -58,3 +58,6 @@ You should probably put these in your config at `%LocalAppData%\Plutonium\storag
 | `seta round_timer_r [value]`                 |               Red component of the timer color.               |
 | `seta round_timer_g [value]`                 |              Green component of the game color.               |
 | `seta round_timer_b [value]`                 |              Blue component of the timer color.               |
+
+# Disabling Timers
+You can run the `disable_timers 1` command to disable both timers for the rest of your game, this only matters if you are trying to save variables when close to error.
