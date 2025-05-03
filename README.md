@@ -21,8 +21,13 @@ I have added the `fixed_backspeed` command to toggle fixed backspeed on and off:
 
 Fixed backspeed is entirely disabled on the First Rooms patch.
 
+# Fixed Waffe
+- Be sure you set the `g_fix_tesla_bug` command before the end of round 1 or before you enter the map.
+- The patch will automatically lock the value of `g_fix_tesla_bug` once round 1 ends.
+- Having fixed waffe enabled will display text on the screen, this is to help with game verification.
+
 # Timer Commands
-You can customize the timers positions and colors on the screen.
+You can change things about both timers featured in the patch, such as the colors or positions.
 
 You should probably put these in your config at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
 
@@ -53,7 +58,3 @@ You should probably put these in your config at `%LocalAppData%\Plutonium\storag
 | `seta round_timer_r [value]`                 |               Red component of the timer color.               |
 | `seta round_timer_g [value]`                 |              Green component of the game color.               |
 | `seta round_timer_b [value]`                 |              Blue component of the timer color.               |
-
-# Credits
-- Rabley, for creating the initial vote of the features in the patch
-- Racroxx and Wonder, for testing early versions of the patch
