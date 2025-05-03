@@ -24,23 +24,14 @@
 
 init()
 {
-    replace_functions();
-
-    // general info about the patch
-    level.patch_version = "v1.0";
-    level.first_room = false;
+    // fix campaign health regen abuse
+    replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
 
     // watch certain dvars
     thread init_dvars();
 
     // wait til players have spawned
     level thread on_connect();
-}
-
-replace_functions()
-{
-    // fix campaign health regen abuse
-    replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
 }
 
 on_connect()
@@ -69,7 +60,7 @@ on_player_spawned()
     level thread checksums_watcher();
 
     // destroy the fixed waffe hud at the end of round 1
-    if ( level.first_room == false && level.script == "nazi_zombie_factory" )
+    if ( level.script == "nazi_zombie_factory" )
     {
         self thread fixed_waffe_watcher();
     }
@@ -89,19 +80,8 @@ init_dvars()
 {
     level endon( "end_game" );
 
-    // fixed waffe vars
-    level.fixed_waffe_locked = false;
-    level.fixed_waffe_value = GetDvar( "g_fix_tesla_bug" );
-
     // set quick dvar for backspeed
-    if ( level.first_room == true )
-    {
-        SetDvar( "fixed_backspeed", "0" );
-    }
-    else
-    {
-        SetDvar( "fixed_backspeed", "1" );
-    }
+    SetDvar( "fixed_backspeed", "1" );
 
     // game timer commands
     init_dvar( "game_timer_x", 5 );
@@ -158,27 +138,18 @@ init_dvars()
     dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_debugInfoCornerOffset",             "0 20",                 true,                   undefined );
     
     // fixed waffe feature
-    if ( level.script == "nazi_zombie_factory" && level.first_room == false )
+    if ( level.script == "nazi_zombie_factory" )
     {
         dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_tesla_bug",                  "0",                    false,                  ::update_fixed_waffe_hud );
     }
     else
     {
-        // force off fixed waffe on other maps
+        // force off fixed waffe on other maps, trust me this saves games
         dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_tesla_bug",                  "0",                    true,                   undefined );
     }
 
-    // quick dvar for toggling backspeed, this feature is disallowed in first rooms
-    if ( level.first_room == true )
-    {
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "player_backSpeedScale",            "0.7",                  true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "player_strafeSpeedScale",          "0.8",                  true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_backspeed",                  "0",                    true,                   undefined );
-    }
-    else
-    {
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_backspeed",                  "1",                    false,                  ::set_backspeed );
-    }
+    // quick dvar for toggling backspeed
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_backspeed",                      "1",                    false,                  ::set_backspeed );
 
     // dvar that people can use to remove hud to save vars later on in a game
     dvar_queue[ dvar_queue.size ] = watch_dvar( "disable_timers",                       "0",                    false,                  ::disable_timers );
@@ -221,7 +192,7 @@ init_hud()
     update_timers();
 
     // if fixed waffe is enabled at the start, create the hud
-    if ( level.first_room == false && level.script == "nazi_zombie_factory" && GetDvar( "g_fix_tesla_bug" ) == "1" )
+    if ( level.script == "nazi_zombie_factory" && GetDvar( "g_fix_tesla_bug" ) == "1" )
     {
         create_fixed_waffe_hud();
     }
@@ -256,11 +227,9 @@ dvar_watcher( dvar_queue )
             current_value = GetDvar( dvar_name );
 
             // change the behavior of the waffe fix so they can't change it mid game
-            if ( dvar_name == "g_fix_tesla_bug" && level.fixed_waffe_locked == true )
+            if ( dvar_name == "g_fix_tesla_bug" && level.round_number > 1 )
             {
-                change_func = undefined;
-                reset_value = true;
-                expected_value = level.fixed_waffe_value;
+                continue;
             }
 
             // reset the value if needed
@@ -331,18 +300,30 @@ fixed_waffe_watcher()
             wait 0.05;
         }
 
-        // lock fixed waffe value on round 5
+        // lock fixed waffe value at the start of round 2
         if ( level.round_number == 2 )
         {
             destroy_fixed_waffe_hud();
-
-            // lock the values
-            level.fixed_waffe_locked = true;
-            level.fixed_waffe_value = GetDvar( "g_fix_tesla_bug" );
-
-            // indicate its locked
             self IPrintLn( "^6Fixed Waffe: ^1Locked" );
+            level thread fixed_waffe_locker();
             break;
+        }
+
+        wait 0.05;
+    }
+}
+
+fixed_waffe_locker()
+{
+    level endon( "end_game" );
+
+    locked_value = GetDvar( "g_fix_tesla_bug" );
+
+    while ( true )
+    {
+        if ( GetDvar( "g_fix_tesla_bug" ) != locked_value )
+        {
+            SetDvar( "g_fix_tesla_bug", locked_value );
         }
 
         wait 0.05;
@@ -365,16 +346,7 @@ print_watermark_messages()
     self endon( "disconnect" );
     
     messages = [];
-
-    if ( level.first_room )
-    {
-        messages[ messages.size ] = "^6WAW First Room Community Patch ^2" + level.patch_version;
-    }
-    else
-    {
-        messages[ messages.size ] = "^6WAW Community Patch ^2" + level.patch_version;
-    }
-
+    messages[ messages.size ] = "^6WAW Community Patch ^2v1.1";
     messages[ messages.size ] = "^6Plutonium Version: ^2r" + get_plutonium_version();
     messages[ messages.size ] = "backspeed_message";
 
