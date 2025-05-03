@@ -27,7 +27,7 @@ init()
     replace_functions();
 
     // general info about the patch
-    level.patch_version = "v0.0 (not released)";
+    level.patch_version = "v1.0";
     level.first_room = false;
 
     // watch certain dvars
