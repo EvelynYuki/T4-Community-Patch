@@ -140,9 +140,6 @@ init_dvars()
 
     // force the game identifier on
     dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_drawIdentifier",                    "1",                    true,                   undefined );
-
-    // make sure the game id position does not conflict with the debug text
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_debugInfoCornerOffset",             "0 20",                 true,                   undefined );
     
     // fixed waffe feature
     if ( level.script == "nazi_zombie_factory" )
@@ -355,7 +352,7 @@ print_watermark_messages()
     self endon( "disconnect" );
     
     messages = [];
-    messages[ messages.size ] = "^6WAW Community Patch ^2v1.2";
+    messages[ messages.size ] = "^6WAW Community Patch ^2v1.3";
     messages[ messages.size ] = "^6Plutonium Version: ^2r" + get_plutonium_version();
     messages[ messages.size ] = "backspeed_message";
 
@@ -636,6 +633,8 @@ toggle_backspeed()
 toggle_checksums( time )
 {
     level endon( "end_game" );
+
+    /* cmdexec( "flashScriptHashes" ); */
 
     if ( GetDvar( "cg_drawChecksums" ) != "1" )
     {
