@@ -13,7 +13,7 @@ Simply place the patch in `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
 - If you have any other custom scripts in your folder, remove them as they will conflict and create game verification problems in future Plutonium updates.
 
 # Fixed Backspeed
-I have added the `fixed_backspeed` command to toggle fixed backspeed on and off:
+This feature allows you to quickly toggle on and off via the `fixed_backspeed` dvar:
 
 - Enabling: `fixed_backspeed 1`
 
@@ -26,8 +26,13 @@ Fixed backspeed is entirely disabled on the First Rooms patch.
 - The patch will automatically lock the value of `g_fix_tesla_bug` once round 1 ends.
 - Having fixed waffe enabled will display text on the screen, this is to help with game verification.
 
-# Timer Commands
-You can change things about both timers featured in the patch, such as the colors or positions.
+# Insta Kill Tracker
+This feature tells you if the next round or the next two rounds will be an insta kill round or not, this is a toggleable feature via the `insta_tracker` dvar.
+
+You can also set when you want the tracker to start displaying which rounds will be an insta kill round or not via the `insta_tracker_start` dvar.
+
+# Timer Attributes
+You can change all attributes about both timers featured in the patch, such as the colors or positions.
 
 You should probably put these in your config at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
 

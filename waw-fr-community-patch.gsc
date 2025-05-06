@@ -27,6 +27,9 @@ init()
     // fix campaign health regen abuse
     replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
 
+	// add thread notify for when the health is incremented
+    replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
+
     // watch certain dvars
     thread init_dvars();
 
@@ -74,6 +77,10 @@ init_dvars()
 {
     level endon( "end_game" );
 
+    // display insta rounds
+    init_dvar( "insta_tracker", "1" );
+    init_dvar( "insta_tracker_start", 163 ); 
+
     // game timer commands
     init_dvar( "game_timer_x", 5 );
     init_dvar( "game_timer_y", 25 );
@@ -118,9 +125,10 @@ init_dvars()
     dvar_queue[ dvar_queue.size ] = watch_dvar( "player_burstFireCooldown",             "0.2",                  true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "player_sprintStrafeSpeedScale",        "0.667",                true,                   undefined );
 
-    // force certain pluto things to off
+    // force certain pluto things off
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_disable_zombie_grab",                "0",                    true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_resets",                         "0",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_tesla_bug",                      "0",                    true,                   undefined );
 
     // force the game identifier on
     dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_drawIdentifier",                    "1",                    true,                   undefined );
@@ -171,6 +179,8 @@ init_hud()
     create_game_timer_hud();
     create_round_timer_hud();
     update_timers();
+	
+	level thread insta_round_tracker();
 }
 
 /*
@@ -273,7 +283,7 @@ print_watermark_messages()
     self endon( "disconnect" );
     
     messages = [];
-    messages[ messages.size ] = "^6WAW First Room Community Patch ^2v1.1";
+    messages[ messages.size ] = "^6WAW First Room Community Patch ^2v1.2";
     messages[ messages.size ] = "^6Plutonium Version: ^2r" + get_plutonium_version();
     messages[ messages.size ] = "backspeed_message";
 
@@ -388,7 +398,7 @@ update_timers()
 	level.game_timer_hud.horzAlign = GetDvar( "game_timer_horizontal_anchor" );
     level.game_timer_hud.alignY = GetDvar( "game_timer_vertical_anchor" );
 	level.game_timer_hud.vertAlign = GetDvar( "game_timer_vertical_anchor" );
-    level.game_timer_hud.fontScale = GetDvarInt( "game_timer_font_scale" );
+    level.game_timer_hud.fontScale = GetDvarFloat( "game_timer_font_scale" );
 	level.game_timer_hud.font = GetDvar( "game_timer_font" );
 
     // round timer
@@ -403,7 +413,7 @@ update_timers()
     level.round_timer_hud.horzAlign = GetDvar( "round_timer_horizontal_anchor" );
     level.round_timer_hud.alignY = GetDvar( "round_timer_vertical_anchor" );
 	level.round_timer_hud.vertAlign = GetDvar( "round_timer_vertical_anchor" );
-    level.round_timer_hud.fontScale = GetDvarInt( "round_timer_font_scale" );
+    level.round_timer_hud.fontScale = GetDvarFloat( "round_timer_font_scale" );
 	level.round_timer_hud.font = GetDvar( "round_timer_font" );
 }
 
@@ -425,6 +435,50 @@ disable_timers()
 
         level notify( "timers_destroyed" );
         SetDvar( "disable_timers", "0" );
+    }
+}
+
+// this function handles the insta round tracking
+// it will tell you:
+// - if the current round is an insta
+// - if the next round is an insta
+// - if both the next round and the round after are instas
+insta_round_tracker()
+{
+    level endon( "end_game" );
+
+    while ( true )
+    {
+        level waittill ( "zombie_health_calculated" );
+        
+        // calculate the next two rounds
+        next_round_health = simulate_round_health( 1 );
+        second_round_health = simulate_round_health( 2 );
+
+        if ( GetDvar( "insta_tracker" ) == "1" && level.round_number >= GetDvarInt( "insta_tracker_start" ) )
+        {
+            // check if current round is an insta
+            if ( level.zombie_health <= 0 )
+            {
+                IPrintLn( "^6This round is an insta." );
+            }
+
+            // check the next round health
+            if ( next_round_health <= 0 )
+            {
+                // check the round after the next
+                if ( second_round_health <= 0 )
+                {
+                    IPrintLn( "^6The next two rounds will be instas." );
+                }
+                else
+                {
+                    IPrintLn( "^6Next round will be an insta." );
+                }
+            }
+        }
+
+        wait 0.05;
     }
 }
 
@@ -484,6 +538,17 @@ get_plutonium_version()
     parsed = getSubStr( version, 28, 32 );
     
     return int( parsed );
+}
+
+simulate_round_health( rounds )
+{
+    health = level.zombie_health;
+
+    for ( i = 0; i < rounds; i++ ) {
+        health += Int( health * level.zombie_vars["zombie_health_increase_percent"] );
+    }
+
+    return health;
 }
 
 init_dvar( name, value )
@@ -989,4 +1054,20 @@ override_setSkill( reset, skill_override )
 	if( getdebugdvar( "replay_debug" ) == "1" )
 		println("File: _gameskill.gsc. Function: setSkill() - COMPLETE\n");
 	#/
+}
+
+override_calculate_health()
+{
+	// After round 10, get exponentially harder
+	if ( level.round_number >= 10 )
+	{
+		level.zombie_health += Int( level.zombie_health * level.zombie_vars["zombie_health_increase_percent"] );
+        level notify( "zombie_health_calculated" ); // notify the level that the health has been calculated
+		return;
+	}
+
+	if ( level.round_number > 1 )
+	{
+		level.zombie_health = Int( level.zombie_health + level.zombie_vars["zombie_health_increase"] ); 
+	}
 }
