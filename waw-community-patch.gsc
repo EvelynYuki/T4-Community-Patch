@@ -27,9 +27,6 @@ init()
     // fix campaign health regen abuse
     replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
 
-    // add thread notify for when the health is incremented
-    replaceFunc( maps\_zombiemode::ai_calculate_health, ::override_calculate_health );
-
     // watch certain dvars
     thread init_dvars();
 
@@ -352,7 +349,7 @@ print_watermark_messages()
     self endon( "disconnect" );
     
     messages = [];
-    messages[ messages.size ] = "^6WAW Community Patch ^2v1.3";
+    messages[ messages.size ] = "^6WAW Community Patch ^2v1.4";
     messages[ messages.size ] = "^6Plutonium Version: ^2r" + get_plutonium_version();
     messages[ messages.size ] = "backspeed_message";
 
@@ -565,10 +562,19 @@ insta_round_tracker()
 {
     level endon( "end_game" );
 
+    last_health = 0;
+
     while ( true )
     {
-        level waittill ( "zombie_health_calculated" );
-        
+        // watch for level.zombie_health to change
+        if ( level.zombie_health == last_health )
+        {
+            wait 0.05;
+            continue;
+        }
+
+        last_health = level.zombie_health;
+
         // calculate the next two rounds
         next_round_health = simulate_round_health( 1 );
         second_round_health = simulate_round_health( 2 );
@@ -1183,20 +1189,4 @@ override_setSkill( reset, skill_override )
 	if( getdebugdvar( "replay_debug" ) == "1" )
 		println("File: _gameskill.gsc. Function: setSkill() - COMPLETE\n");
 	#/
-}
-
-override_calculate_health()
-{
-	// After round 10, get exponentially harder
-	if ( level.round_number >= 10 )
-	{
-		level.zombie_health += Int( level.zombie_health * level.zombie_vars["zombie_health_increase_percent"] );
-        level notify( "zombie_health_calculated" ); // notify the level that the health has been calculated
-		return;
-	}
-
-	if ( level.round_number > 1 )
-	{
-		level.zombie_health = Int( level.zombie_health + level.zombie_vars["zombie_health_increase"] ); 
-	}
 }
