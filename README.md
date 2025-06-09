@@ -3,8 +3,8 @@ A patch for playing High Rounds, First Rooms, etc. on Call of Duty: World at War
 
 There are two patches, and each one is intended for use on specific categories.
 
-## [High Rounds, No Powers, Etc.](https://gitlab.com/-/project/69300023/uploads/c02efce676183623dd61e4fee80d9c14/waw-community-patch.gsc)
-## [First Rooms](https://gitlab.com/-/project/69300023/uploads/302f5dd4ea0795bcbdf02631160d0b1e/waw-fr-community-patch.gsc)
+## [High Rounds, No Powers, Etc.](https://gitlab.com/-/project/69300023/uploads/6e83e4b9155591b94b4af001df298472/waw-community-patch.gsc)
+## [First Rooms](https://gitlab.com/-/project/69300023/uploads/e0c8b2cd55cc6e2b87aa5747a2c05672/waw-fr-community-patch.gsc)
 
 # Installing
 Simply place the patch in `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
