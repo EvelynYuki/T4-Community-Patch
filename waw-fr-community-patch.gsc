@@ -124,6 +124,7 @@ init_dvars()
 
     // force certain pluto things off
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_disable_zombie_grab",                "0",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapRateEnhanced",                "0",                    true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_resets",                         "0",                    true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_tesla_bug",                      "0",                    true,                   undefined );
 
@@ -277,7 +278,7 @@ print_watermark_messages()
     self endon( "disconnect" );
     
     messages = [];
-    messages[ messages.size ] = "^6WAW First Room Community Patch ^2v1.4";
+    messages[ messages.size ] = "^6WAW First Room Community Patch ^2v1.5";
     messages[ messages.size ] = "^6Plutonium Version: ^2r" + get_plutonium_version();
     messages[ messages.size ] = "backspeed_message";
 
