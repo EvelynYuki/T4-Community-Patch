@@ -1,13 +1,11 @@
+## [DOWNLOAD: High Rounds, No Powers, Etc.](https://gitlab.com/-/project/69300023/uploads/dc1353a80134ea3fe83b4e609293221e/waw-community-patch.gsc)
+## [DOWNLOAD: First Rooms](https://gitlab.com/-/project/69300023/uploads/c0664fdc780146675dd8d0af1520b115/waw-fr-community-patch.gsc)
+
 # WAW-Community-Patch
 A patch for playing High Rounds, First Rooms, etc. on Call of Duty: World at War.
 
-There are two patches, and each one is intended for use on specific categories.
-
-## [High Rounds, No Powers, Etc.](https://gitlab.com/-/project/69300023/uploads/dc1353a80134ea3fe83b4e609293221e/waw-community-patch.gsc)
-## [First Rooms](https://gitlab.com/-/project/69300023/uploads/c0664fdc780146675dd8d0af1520b115/waw-fr-community-patch.gsc)
-
 # Installing
-Simply place the patch in `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
+Place the patch in `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
 
 - This is a Plutonium only patch, this will not work on Steam.
 - If you have any other custom scripts in your folder, remove them as they will conflict and create game verification problems in future Plutonium updates.
