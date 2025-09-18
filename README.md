@@ -1,38 +1,77 @@
-## [DOWNLOAD: High Rounds, No Powers, Etc.](https://gitlab.com/-/project/69300023/uploads/dc1353a80134ea3fe83b4e609293221e/waw-community-patch.gsc)
-## [DOWNLOAD: First Rooms](https://gitlab.com/-/project/69300023/uploads/c0664fdc780146675dd8d0af1520b115/waw-fr-community-patch.gsc)
+# [DOWNLOAD](https://gitlab.com/-/project/69300023/uploads/7388e3e3b90df6fb98155853771bc6d4/waw-community-patch.gsc)
 
 # WAW-Community-Patch
-A patch for playing High Rounds, First Rooms, etc. on Call of Duty: World at War.
+A patch for playing World at War Zombies competitively.
 
 # Installing
-Place the patch in `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
+1. Download the patch from [this link](https://gitlab.com/-/project/69300023/uploads/7388e3e3b90df6fb98155853771bc6d4/waw-community-patch.gsc) or from the blue text above, DO NOT download the code file.
+2. Place the patch in `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
 
-- This is a Plutonium only patch, this will not work on Steam.
-- If you have any other custom scripts in your folder, remove them as they will conflict and create game verification problems in future Plutonium updates.
+> [!TIP]
+> This is a Plutonium only patch, it will not work on Steam.
 
-# Fixed Backspeed
-This feature allows you to quickly toggle on and off via the `fixed_backspeed` dvar:
+> [!CAUTION]
+> If you have any other patches in this folder that are not from the Plutonium client, remove them.
+> 
+> If you are not sure about what is custom or not, simply delete the `raw` folder and re-open the Plutonium launcher, it will automatically re-download the necessary files. You will have to re-install the community patch after this.
 
-- Enabling: `fixed_backspeed 1`
+# Features
 
-- Disabling: `fixed_backspeed 0`
+## Fixed Backspeed
+On PC, side to side and backwards movement is slower than moving forwards. This is not the case on console and this feature allows you to fix that.
 
-Fixed backspeed is entirely disabled on the First Rooms patch.
+|       Command       |                       Description                        |
+| :-----------------: | :------------------------------------------------------: |
+| `fixed_backspeed 1` |                 Enables fixed backspeed.                 |
+| `fixed_backspeed 0` | Disables fixed backspeed, restores to vanilla mechanics. |
 
-# Fixed Waffe
-- Be sure you set the `g_fix_tesla_bug` command before the end of round 1 or before you enter the map.
-- The patch will automatically lock the value of `g_fix_tesla_bug` once round 1 ends.
-- Having fixed waffe enabled will display text on the screen, this is to help with game verification.
+> [!TIP]
+> You can set this in your config so it automatically sets the backspeed values.
+> 
+> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
 
-# Insta Kill Tracker
-This feature tells you if the next round or the next two rounds will be an insta kill round or not, this is a toggleable feature via the `insta_tracker` dvar.
+## Fixed Waffe
+On Der Riese, the Wunderwaffe will bug out your health and is a run ending factor, this feature allows you to fix that.
 
-You can also set when you want the tracker to start displaying which rounds will be an insta kill round or not via the `insta_tracker_start` dvar.
+> [!CAUTION]
+> You must set this before the start of round 2, as the patch will lock this value for the remainder of the game.
 
-# Timer Attributes
-You can change all attributes about both timers featured in the patch, such as the colors or positions.
+|     Command     |            Description            |
+| :-------------: | :-------------------------------: |
+| `fixed_waffe 1` | Enables the fixed waffe feature.  |
+| `fixed_waffe 0` | Disables the fixed waffe feature. |
 
-You should probably put these in your config at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
+> [!TIP]
+> You can set this in your config so it automatically sets the fixed waffe value.
+> 
+> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
+
+## Insta Rounds Indicator
+This allows you to display what the next few insta-kill rounds are on Nacht and Verruckt.
+
+### This does not display non-insta rounds, if nothing comes up then assume it is a non-insta. 
+
+|                Command                |                             Description                             |
+| :-----------------------------------: | :-----------------------------------------------------------------: |
+|          `display_instas 1`           |                  Enables the insta-kill indicator.                  |
+|          `display_instas 0`           |                 Disables the insta-kill indicator.                  |
+| `display_instas_start [round_number]` | The round that the insta-kill indicator should start displaying at. |
+
+> [!TIP]
+> You can set these in your config so it automatically sets the indicator settings to what you need them to be.
+> 
+> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
+
+# Configurable Timers
+You can configure both timers featured in the patch to your liking, such as the colors or positions.
+
+> [!TIP]
+> You should put these in your config, as they will not save if simply entered into the console.
+> 
+> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg` 
+
+> [!TIP]
+> You can also run the command `disable_timers 1` to disable both timers for the rest of your game, as hud elements contribute to errors.
 
 ## Game Timer
 
@@ -62,5 +101,17 @@ You should probably put these in your config at `%LocalAppData%\Plutonium\storag
 | `seta round_timer_g [value]`                 |              Green component of the game color.               |
 | `seta round_timer_b [value]`                 |              Blue component of the timer color.               |
 
-# Disabling Timers
-You can run the `disable_timers 1` command to disable both timers for the rest of your game, this only matters if you are trying to save variables when close to error.
+## Campaign Difficulty Detection
+This will detect if you have changed the campaign difficulty at the start of each game, you MUST set it to **Regular** as per the World at War rules.
+
+## CRC32 Checksums
+Every file loaded into a game of World at War has a unique CRC32 checksum, if a file is changed at all or is completely new (GSC script or .FF file), that file will be displayed on the top left of Plutonium if the dvar `cg_flashScriptHashes` is set to `1`.
+
+> [!TIP]
+> The patch will automatically show these for you at random, if the checksum of the patch does not match with the version shown at all times, the game is not legit.
+> 
+> The same applies if there are files being displayed that are not normally there.
+
+|         File Name         | Version |    CRC32     |
+| :-----------------------: | :-----: | :----------: |
+| `waw-community-patch.gsc` |   2.0   | `0xEB962DA2` |

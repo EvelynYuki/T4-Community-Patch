@@ -3,6 +3,7 @@
 #include maps\_zombiemode_utility;
 #include maps\_hud_util;
 #include maps\_gameskill;
+#include maps\_music;
 
 /*
 
@@ -11,9 +12,9 @@
 
                                                             ! NOTICE !
 
-        DO NOT MODIFY THIS SCRIPT, ONCE PLUTONIUM ADDS SCRIPT CHECKSUMS, WE WILL START USING THOSE FOR GAME VERIFICATION!
-        DO NOT MODIFY THIS SCRIPT, ONCE PLUTONIUM ADDS SCRIPT CHECKSUMS, WE WILL START USING THOSE FOR GAME VERIFICATION!
-        DO NOT MODIFY THIS SCRIPT, ONCE PLUTONIUM ADDS SCRIPT CHECKSUMS, WE WILL START USING THOSE FOR GAME VERIFICATION!
+        DO NOT MODIFY THIS SCRIPT, PLUTONIUM HAS A WAY TO TELL IF IT IS, YOUR GAME WILL NOT BE LEGIT IF MODIFIED!
+        DO NOT MODIFY THIS SCRIPT, PLUTONIUM HAS A WAY TO TELL IF IT IS, YOUR GAME WILL NOT BE LEGIT IF MODIFIED!
+        DO NOT MODIFY THIS SCRIPT, PLUTONIUM HAS A WAY TO TELL IF IT IS, YOUR GAME WILL NOT BE LEGIT IF MODIFIED!
 
                                                             ! NOTICE !
     
@@ -24,10 +25,20 @@
 
 init()
 {
-    // fix campaign health regen abuse
-    replaceFunc( maps\_gameskill::setSkill, ::override_setSkill );
+    // stop running on campaign missions
+    if ( !IsDefined( level.zombiemode ) || level.zombiemode == false )
+    {
+        return;
+    }
 
-    // watch certain dvars
+    // replace the round end function on der riese
+    if ( level.script == "nazi_zombie_factory" )
+    {
+        replaceFunc( maps\_zombiemode::chalk_round_hint, ::chalk_round_hint );
+    }
+
+    // setup custom dvars
+    // on pre-refactor pluto, also does value checking of certain dvars
     thread init_dvars();
 
     // wait til players have spawned
@@ -36,18 +47,18 @@ init()
 
 on_connect()
 {
-	level endon( "game_ended" );
+    level endon( "intermission" );
 
     for ( ;; )
-	{
+    {
         level waittill( "connected", player );
         player thread on_player_spawned();
-	}
+    }
 }
 
 on_player_spawned()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
     self endon( "disconnect" );
 
     // total timer and round timer
@@ -57,9 +68,14 @@ on_player_spawned()
     self thread print_watermark_messages();
     
     // toggle flashing of checksums on certain rounds
-    level thread checksums_watcher();
+    // only do this on stock maps
+    if ( is_stock_map() && !is_pre_refactor() )
+    {
+        level thread checksums_watcher();
+    }
 
     // destroy the fixed waffe hud at the end of round 1
+    // also lock the value down
     if ( level.script == "nazi_zombie_factory" )
     {
         self thread fixed_waffe_watcher();
@@ -78,76 +94,101 @@ on_player_spawned()
 
 init_dvars()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
 
-    // set quick dvar for backspeed
-    SetDvar( "fixed_backspeed", "1" );
+    // automatically flash at the start of each game
+    SetDvar( "cg_flashScriptHashes", "1" );
+
+    // create custom fixed waffe dvar
+    init_dvar( "fixed_waffe", "0" );
+
+    // make sure the internal fixed waffe dvar is reset
+    if ( !fixed_waffe_matches_internal() )
+    {
+        fixed_waffe_value = GetDvar( "fixed_waffe" );
+
+        if ( !validate_fixed_waffe() )
+        {
+            fixed_waffe_value = "0";
+        }
+
+        SetDvar( "g_fix_tesla_bug", fixed_waffe_value );
+    }
+
+    // quick toggle for backspeed dvars
+    init_dvar( "fixed_backspeed", "1" );
 
     // display insta rounds
-    init_dvar( "insta_tracker", "1" );
-    init_dvar( "insta_tracker_start", 163 ); 
+    init_dvar( "display_instas",                                 "1" );
+    init_dvar( "display_instas_start",                           163 ); 
 
     // game timer commands
-    init_dvar( "game_timer_x", 5 );
-    init_dvar( "game_timer_y", 25 );
-    init_dvar( "game_timer_horizontal_anchor", "left" );
-    init_dvar( "game_timer_vertical_anchor", "top" );
-    init_dvar( "game_timer_font_scale", 8.0 );
-    init_dvar( "game_timer_font", "default" );
-    init_dvar( "game_timer_r", 255 );
-    init_dvar( "game_timer_g", 255 );
-    init_dvar( "game_timer_b", 255 );
+    init_dvar( "game_timer_x",                                    5 );
+    init_dvar( "game_timer_y",                                   25 );
+    init_dvar( "game_timer_font_scale",                         8.0 );
+    init_dvar( "game_timer_r",                                  255 );
+    init_dvar( "game_timer_g",                                  255 );
+    init_dvar( "game_timer_b",                                  255 );
+    init_dvar( "game_timer_vertical_anchor",                  "top" );
+    init_dvar( "game_timer_horizontal_anchor",               "left" );
+    init_dvar( "game_timer_font",                         "default" );
 
     // round timer commands
-    init_dvar( "round_timer_x", 5 );
-    init_dvar( "round_timer_y", 40 );
-    init_dvar( "round_timer_horizontal_anchor", "left" );
-    init_dvar( "round_timer_vertical_anchor", "top" );
-    init_dvar( "round_timer_font_scale", 8.0 );
-    init_dvar( "round_timer_font", "default" );
-    init_dvar( "round_timer_r", 255 );
-    init_dvar( "round_timer_g", 255 );
-    init_dvar( "round_timer_b", 255 );
+    init_dvar( "round_timer_x",                                   5 );
+    init_dvar( "round_timer_y",                                  40 );
+    init_dvar( "round_timer_font_scale",                        8.0 );
+    init_dvar( "round_timer_r",                                 255 );
+    init_dvar( "round_timer_g",                                 255 );
+    init_dvar( "round_timer_b",                                 255 );
+    init_dvar( "round_timer_vertical_anchor",                 "top" );
+    init_dvar( "round_timer_horizontal_anchor",              "left" );
+    init_dvar( "round_timer_font",                        "default" );
 
     init_dvar( "disable_timers", 0 );
 
     // dvar_name, expected_value, reset_value, change_func
     dvar_queue = [];
 
-    // dvars from https://gitlab.com/EvelynYuki/Cheating-PSA/-/blob/main/pages/waw/Stealth-Cheating.md
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "cl_noprint",                           "0",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_chest_movable",                  "1",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "ai_disableSpawn",                      "0",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "zombie_reachin_freq",                  "50",                   true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "zombie_taunt_freq",                    "5",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_hudDamageIconTime",                 "2000",                 true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_reviveTriggerRadius",           "64",                   true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_box_explore_only",               "1",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "jump_height",                          "39",                   true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "jump_stepSize",                        "18",                   true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_clipSizeMultiplier",            "1",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapReloadMultiplier",            "0.5",                  true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapRateMultiplier",              "0.75",                 true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_burstFireCooldown",             "0.2",                  true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "player_sprintStrafeSpeedScale",        "0.667",                true,                   undefined );
+    // cheat dvars
+    if ( is_pre_refactor() )
+    {
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "cl_noprint",                           "0",                    true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_chest_movable",                  "1",                    true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "ai_disableSpawn",                      "0",                    true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "zombie_reachin_freq",                  "50",                   true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "zombie_taunt_freq",                    "5",                    true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_hudDamageIconTime",                 "2000",                 true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "player_reviveTriggerRadius",           "64",                   true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_box_explore_only",               "1",                    true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "jump_height",                          "39",                   true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "jump_stepSize",                        "18",                   true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "player_clipSizeMultiplier",            "1",                    true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapReloadMultiplier",            "0.5",                  true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapRateMultiplier",              "0.75",                 true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "player_burstFireCooldown",             "0.2",                  true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "player_sprintStrafeSpeedScale",        "0.667",                true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapRateEnhanced",                "0",                    true,                   undefined );
+    }
 
     // force certain pluto things off
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapRateEnhanced",                "0",                    true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_disable_zombie_grab",                "0",                    true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_resets",                         "0",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_health_sets_max",                "0",                    true,                   undefined );
 
-    // force the game identifier on
+    // force certain pluto things on
     dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_drawIdentifier",                    "1",                    true,                   undefined );
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_flashScriptHashes",                 "1",                    true,                   undefined );
     
     // fixed waffe feature
     if ( level.script == "nazi_zombie_factory" )
     {
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_tesla_bug",                  "0",                    false,                  ::update_fixed_waffe_hud );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_waffe",                      "0",                    false,                  ::fixed_waffe_changed );
     }
     else
     {
-        // force off fixed waffe on other maps, trust me this saves games
+        // force off fixed waffe on other maps, its not needed
         dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_tesla_bug",                  "0",                    true,                   undefined );
+        dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_waffe",                      "0",                    true,                   undefined );
     }
 
     // quick dvar for toggling backspeed
@@ -187,16 +228,21 @@ init_dvars()
 
 init_hud()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
 
+    // timer huds
     create_game_timer_hud();
     create_round_timer_hud();
-    update_timers();
+    update_timers(); // populate timer dvars
 
-    level thread insta_round_tracker();
+    // insta rounds indicator, only on nacht and verruckt
+    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
+    {
+        level thread insta_round_indicator();
+    }
 
     // if fixed waffe is enabled at the start, create the hud
-    if ( level.script == "nazi_zombie_factory" && GetDvar( "g_fix_tesla_bug" ) == "1" )
+    if ( level.script == "nazi_zombie_factory" && is_fixed_waffe_enabled() )
     {
         create_fixed_waffe_hud();
     }
@@ -214,7 +260,7 @@ init_hud()
 
 dvar_watcher( dvar_queue )
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
     
     prev_values = [];
 
@@ -231,7 +277,7 @@ dvar_watcher( dvar_queue )
             current_value = GetDvar( dvar_name );
 
             // change the behavior of the waffe fix so they can't change it mid game
-            if ( dvar_name == "g_fix_tesla_bug" && level.round_number > 1 )
+            if ( dvar_name == "fixed_waffe" && level.round_number > 1 )
             {
                 continue;
             }
@@ -272,20 +318,29 @@ dvar_watcher( dvar_queue )
 
 checksums_watcher()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
 
-    // tracker for the checksum rounds, starting at round 9
-    next_checksum_round = 9;
+    // tracker for the checksum rounds, starting at 29
+    next_checksum_round = 29;
 
-    // for the rest of the game, display checksums at the end of every 4th round
+    // for the rest of the game, display checksums at the end of certain rounds
     while ( true )
     {
         level waittill( "between_round_over" );
 
         if ( level.round_number == next_checksum_round )
         {
-            level thread toggle_checksums( 2 );
-            next_checksum_round += 10; // do this again in 10 rounds from now
+            wait RandomFloatRange( 0.05, 1.0 );
+            level thread toggle_checksums();
+
+            if ( level.script != "nazi_zombie_factory" )
+            {
+                next_checksum_round += RandomIntRange( 75, 100 );
+            }
+            else
+            {
+                next_checksum_round += RandomIntRange( 15, 20 );
+            }
         }
 
         wait 0.05;
@@ -294,7 +349,7 @@ checksums_watcher()
 
 fixed_waffe_watcher()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
     self endon( "disconnect" );
 
     while ( true )
@@ -319,15 +374,23 @@ fixed_waffe_watcher()
 
 fixed_waffe_locker()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
 
-    locked_value = GetDvar( "g_fix_tesla_bug" );
+    locked_value = GetDvar( "fixed_waffe" );
 
+    // if they set it to some other random garbage, default to 0
+    if ( !validate_fixed_waffe() )
+    {
+        locked_value = "0";
+    }
+
+    // ensure this value never changes
     while ( true )
     {
         if ( GetDvar( "g_fix_tesla_bug" ) != locked_value )
         {
-            SetDvar( "g_fix_tesla_bug", locked_value );
+            SetDvar( "fixed_waffe",                locked_value );
+            SetDvar( "g_fix_tesla_bug",            locked_value );
         }
 
         wait 0.05;
@@ -346,12 +409,19 @@ fixed_waffe_locker()
 
 print_watermark_messages()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
     self endon( "disconnect" );
     
     messages = [];
-    messages[ messages.size ] = "^6WAW Community Patch ^2v1.5";
-    messages[ messages.size ] = "^6Plutonium Version: ^2r" + get_plutonium_version();
+    messages[ messages.size ] = "^6WAW Community Patch ^2.0";
+
+    // still print out the version on pre-pluto refactor update
+    if ( is_pre_refactor() )
+    {
+        messages[ messages.size ] = "^6Plutonium Version: ^2r" + get_plutonium_version();
+    }
+
+    messages[ messages.size ] = "^6Campaign Difficulty: ^2" + get_difficulty_str();
     messages[ messages.size ] = "backspeed_message";
 
     for ( i = 0; i < messages.size; i++ )
@@ -377,14 +447,11 @@ print_watermark_messages()
     wait 4.5;
     level.game_timer_hud.alpha = 1;
     level.round_timer_hud.alpha = 1;
-
-    // show checksums
-    level thread toggle_checksums( 2 );
 }
 
 create_game_timer_hud()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
 
     // prevent duplicate timers
     if ( IsDefined( level.game_timer_hud ) )
@@ -392,14 +459,14 @@ create_game_timer_hud()
         return;
     }
 
-    level.game_timer_hud = create_simple_hud();
-    level.game_timer_hud.alpha = 0;
-    level.game_timer_hud SetTimerUp(0);
+    level.game_timer_hud =        create_simple_hud();
+    level.game_timer_hud.alpha =  0;
+    level.game_timer_hud          SetTimerUp(0);
 }
 
 create_round_timer_hud()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
 
     // prevent duplicate timers
     if ( IsDefined( level.round_timer_hud ) )
@@ -407,9 +474,9 @@ create_round_timer_hud()
         return;
     }
     
-    level.round_timer_hud = create_simple_hud();
-	level.round_timer_hud.alpha = 0;
-    level.round_timer_hud SetText( "0:00" );
+    level.round_timer_hud =       create_simple_hud();
+    level.round_timer_hud.alpha = 0;
+    level.round_timer_hud         SetText( "0:00" );
 
     // start the loop for the round timer
     level thread round_timer_think();
@@ -417,17 +484,26 @@ create_round_timer_hud()
 
 round_timer_think()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
     level endon( "timers_destroyed" );
     
     while ( true )
     {
         start_time = GetTime();
 
-        // wait for the round to end
-        while ( is_round_over() == false )
+        // actually wait til the round ends on der riese
+        // the mid-round dogs mess with the zombie total
+        if ( level.script == "nazi_zombie_factory" )
         {
-            wait 0.05;
+            level waittill( "end_of_round" );
+        }
+        else
+        {
+            // wait for the round to end
+            while ( is_round_over() == false )
+            {
+                wait 0.05;
+            }
         }
         
         // get the time in seconds
@@ -453,39 +529,43 @@ round_timer_think()
 
 update_timers()
 {
-    // total timer
-    game_timer_r = validate_color( GetDvarInt( "game_timer_r" ) / 255.0 );
-    game_timer_g = validate_color( GetDvarInt( "game_timer_g" ) / 255.0 );
-    game_timer_b = validate_color( GetDvarInt( "game_timer_b" ) / 255.0 );
+    level endon( "intermission" );
 
-    level.game_timer_hud.color = ( game_timer_r, game_timer_g, game_timer_b );
-    level.game_timer_hud.x = GetDvarInt( "game_timer_x" );
-    level.game_timer_hud.y = GetDvarInt( "game_timer_y" );
-    level.game_timer_hud.alignX = GetDvar( "game_timer_horizontal_anchor" );
-	level.game_timer_hud.horzAlign = GetDvar( "game_timer_horizontal_anchor" );
-    level.game_timer_hud.alignY = GetDvar( "game_timer_vertical_anchor" );
-	level.game_timer_hud.vertAlign = GetDvar( "game_timer_vertical_anchor" );
-    level.game_timer_hud.fontScale = GetDvarFloat( "game_timer_font_scale" );
-	level.game_timer_hud.font = GetDvar( "game_timer_font" );
+    // total timer
+    game_timer_r =                          validate_color( GetDvarInt( "game_timer_r" ) / 255.0 );
+    game_timer_g =                          validate_color( GetDvarInt( "game_timer_g" ) / 255.0 );
+    game_timer_b =                          validate_color( GetDvarInt( "game_timer_b" ) / 255.0 );
+
+    level.game_timer_hud.color =            ( game_timer_r, game_timer_g, game_timer_b );
+    level.game_timer_hud.x =                GetDvarInt( "game_timer_x" );
+    level.game_timer_hud.y =                GetDvarInt( "game_timer_y" );
+    level.game_timer_hud.font =             GetDvar( "game_timer_font" );
+    level.game_timer_hud.alignX =           GetDvar( "game_timer_horizontal_anchor" );
+    level.game_timer_hud.alignY =           GetDvar( "game_timer_vertical_anchor" );
+    level.game_timer_hud.horzAlign =        GetDvar( "game_timer_horizontal_anchor" );
+    level.game_timer_hud.vertAlign =        GetDvar( "game_timer_vertical_anchor" );
+    level.game_timer_hud.fontScale =        GetDvarFloat( "game_timer_font_scale" );
 
     // round timer
-    round_timer_r = validate_color( GetDvarInt( "round_timer_r" ) / 255.0 );
-    round_timer_g = validate_color( GetDvarInt( "round_timer_g" ) / 255.0 );
-    round_timer_b = validate_color( GetDvarInt( "round_timer_b" ) / 255.0 );
+    round_timer_r =                         validate_color( GetDvarInt( "round_timer_r" ) / 255.0 );
+    round_timer_g =                         validate_color( GetDvarInt( "round_timer_g" ) / 255.0 );
+    round_timer_b =                         validate_color( GetDvarInt( "round_timer_b" ) / 255.0 );
 
-    level.round_timer_hud.color = ( round_timer_r, round_timer_g, round_timer_b );
-    level.round_timer_hud.x = GetDvarInt( "round_timer_x" );
-    level.round_timer_hud.y = GetDvarInt( "round_timer_y" );
-    level.round_timer_hud.alignX = GetDvar( "round_timer_horizontal_anchor" );
-    level.round_timer_hud.horzAlign = GetDvar( "round_timer_horizontal_anchor" );
-    level.round_timer_hud.alignY = GetDvar( "round_timer_vertical_anchor" );
-	level.round_timer_hud.vertAlign = GetDvar( "round_timer_vertical_anchor" );
-    level.round_timer_hud.fontScale = GetDvarFloat( "round_timer_font_scale" );
-	level.round_timer_hud.font = GetDvar( "round_timer_font" );
+    level.round_timer_hud.color =           ( round_timer_r, round_timer_g, round_timer_b );
+    level.round_timer_hud.x =               GetDvarInt( "round_timer_x" );
+    level.round_timer_hud.y =               GetDvarInt( "round_timer_y" );
+    level.round_timer_hud.font =            GetDvar( "round_timer_font" );
+    level.round_timer_hud.alignX =          GetDvar( "round_timer_horizontal_anchor" );
+    level.round_timer_hud.alignY =          GetDvar( "round_timer_vertical_anchor" );
+    level.round_timer_hud.horzAlign =       GetDvar( "round_timer_horizontal_anchor" );
+    level.round_timer_hud.vertAlign =       GetDvar( "round_timer_vertical_anchor" );
+    level.round_timer_hud.fontScale =       GetDvarFloat( "round_timer_font_scale" );
 }
 
 disable_timers()
 {
+    level endon( "intermission" );
+
     if ( !IsDefined( level.game_timer_hud ) || !IsDefined( level.round_timer_hud ) )
     {
         SetDvar( "disable_timers", "0" );
@@ -494,49 +574,68 @@ disable_timers()
 
     if ( GetDvar( "disable_timers" ) == "1" )
     {
-        level.game_timer_hud destroy_hud();
+        level.game_timer_hud   destroy_hud();
         level.game_timer_hud = undefined;
 
-        level.round_timer_hud destroy_hud();
+        level.round_timer_hud   destroy_hud();
         level.round_timer_hud = undefined;
 
         level notify( "timers_destroyed" );
+
         SetDvar( "disable_timers", "0" );
     }
 }
 
 create_fixed_waffe_hud()
 {
+    level endon( "intermission" );
+
     // prevent any duplicates
     if ( IsDefined( level.fixed_waffe_hud ) || level.script != "nazi_zombie_factory" )
     {
         return;
     }
 
-	level.fixed_waffe_hud = create_simple_hud();
-	level.fixed_waffe_hud.y = 5;
-	level.fixed_waffe_hud.alignX = "center";
-	level.fixed_waffe_hud.alignY = "top";
-	level.fixed_waffe_hud.horzAlign = "center";
-	level.fixed_waffe_hud.vertAlign = "top";
-	level.fixed_waffe_hud.label = "Fixed Waffe";
-    level.fixed_waffe_hud.color = ( 1, 1, 1 );
-	level.fixed_waffe_hud.alpha = 0.35;
-	level.fixed_waffe_hud.fontScale = 8;
-	level.fixed_waffe_hud.font = "default";
-    level.fixed_waffe_hud.foreground = true;
+    level.fixed_waffe_hud =             create_simple_hud();
+    level.fixed_waffe_hud.y =           25;
+    level.fixed_waffe_hud.alignX =      "center";
+    level.fixed_waffe_hud.alignY =      "top";
+    level.fixed_waffe_hud.horzAlign =   "center";
+    level.fixed_waffe_hud.vertAlign =   "top";
+    level.fixed_waffe_hud.label =       "Fixed Waffe";
+    level.fixed_waffe_hud.color =       ( 1, 1, 1 );
+    level.fixed_waffe_hud.alpha =       0.35;
+    level.fixed_waffe_hud.fontScale =   8;
+    level.fixed_waffe_hud.font =        "default";
+    level.fixed_waffe_hud.foreground =  true;
 }
 
-update_fixed_waffe_hud()
+fixed_waffe_changed()
 {
+    level endon( "intermission" );
+
+    if ( level.round_number > 1 )
+    {
+        return;
+    }
+
     // get the current value
-    fixed_waffe = GetDvar( "g_fix_tesla_bug" );
+    value = GetDvar( "fixed_waffe" );
+
+    // validate the custom dvar value
+    if ( !validate_fixed_waffe() )
+    {
+        value = "0";
+    }
+
+    // set pluto's dvar
+    SetDvar( "g_fix_tesla_bug", value );
 
     // prevent duplicate hud elements from appearing
     destroy_fixed_waffe_hud();
 
-    // if we're disabling it then don't create it again
-    if ( fixed_waffe == "0" )
+    // if we're disabling it then don't create the hud again
+    if ( value == "0" )
     {
         return;
     }
@@ -547,6 +646,8 @@ update_fixed_waffe_hud()
 
 destroy_fixed_waffe_hud()
 {
+    level endon( "intermission" );
+    
     if ( IsDefined( level.fixed_waffe_hud ) )
     {
         level.fixed_waffe_hud destroy_hud();
@@ -554,14 +655,14 @@ destroy_fixed_waffe_hud()
     }
 }
 
-// this function handles the insta round tracking
-// it will tell you:
+// this function handles the insta round indicator
+// it will display the following information:
 // - if the current round is an insta
 // - if the next round is an insta
 // - if both the next round and the round after are instas
-insta_round_tracker()
+insta_round_indicator()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
 
     last_health = 0;
 
@@ -580,7 +681,7 @@ insta_round_tracker()
         next_round_health = simulate_round_health( 1 );
         second_round_health = simulate_round_health( 2 );
 
-        if ( GetDvar( "insta_tracker" ) == "1" && level.round_number >= GetDvarInt( "insta_tracker_start" ) )
+        if ( GetDvar( "display_instas" ) == "1" && level.round_number >= GetDvarInt( "display_instas_start" ) )
         {
             // check if current round is an insta
             if ( level.zombie_health <= 0 )
@@ -609,6 +710,8 @@ insta_round_tracker()
 
 set_backspeed()
 {
+    level endon( "intermission" );
+
     players = get_players();
 
     for ( i = 0; i < players.size; i++ )
@@ -620,7 +723,7 @@ set_backspeed()
 
 toggle_backspeed()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
     self endon( "disconnect" );
 
     if ( GetDvar( "fixed_backspeed" ) == "1" )
@@ -637,18 +740,10 @@ toggle_backspeed()
     }
 }
 
-toggle_checksums( time )
+toggle_checksums()
 {
-    level endon( "end_game" );
-
-    /* cmdexec( "flashScriptHashes" ); */
-
-    if ( GetDvar( "cg_drawChecksums" ) != "1" )
-    {
-        SetDvar( "cg_drawChecksums", "1" );
-        wait time;
-        SetDvar( "cg_drawChecksums", "0" );
-    }
+    level endon( "intermission" );
+    cmdexec( "flashScriptHashes" );
 }
 
 /*
@@ -662,18 +757,63 @@ toggle_checksums( time )
 */
 
 // credit: zio
+// this is intended for pre-refactor builds of pluto
+// will not work properly on versions after that
 get_plutonium_version()
 {
     version = GetDvar( "version" );
 
+    // steam
     if ( !isSubStr( version, "Plutonium" ) )
     {
         return 0;
     }
 
     parsed = getSubStr( version, 28, 32 );
-    
     return int( parsed );
+}
+
+is_pre_refactor()
+{
+    version = get_plutonium_version();
+    return version != 0;
+}
+
+is_stock_map()
+{
+    prefix = "nazi_zombie_";
+    return level.script == prefix + "prototype" || level.script == prefix + "asylum" || level.script == prefix + "sumpf" || level.script == prefix + "factory";
+}
+
+get_difficulty_str()
+{
+    difficulty = GetDvar( "currentDifficulty" );
+
+    switch ( difficulty )
+    {
+        case "easy":        return "Recruit";
+        case "normal":      return "Regular";
+        case "hardened":    return "Hardened";
+        case "veteran":     return "Veteran";
+    }
+
+    return "Unknown";
+}
+
+fixed_waffe_matches_internal()
+{
+    return GetDvar( "g_fix_tesla_bug" ) == GetDvar( "fixed_waffe" );
+}
+
+validate_fixed_waffe()
+{
+    value = GetDvar( "fixed_waffe" );
+    return value == "0" || value == "1";
+}
+
+is_fixed_waffe_enabled()
+{
+    return GetDvar( "g_fix_tesla_bug" ) == "1" || GetDvar( "fixed_waffe" ) == "1";
 }
 
 simulate_round_health( rounds )
@@ -697,12 +837,11 @@ init_dvar( name, value )
 
 watch_dvar( dvar_name, expected_value, reset_value, change_func )
 {
-    data = SpawnStruct();
-    data.dvar_name = dvar_name;
-    data.expected_value = expected_value;
-    data.reset_value = reset_value;
-    data.change_func = change_func;
-
+    data =                  SpawnStruct();
+    data.dvar_name =        dvar_name;
+    data.expected_value =   expected_value;
+    data.reset_value =      reset_value;
+    data.change_func =      change_func;
     return data;
 }
 
@@ -745,449 +884,80 @@ is_round_over()
     ########################################################################################################################
 
 */
-
-override_setSkill( reset, skill_override )
+chalk_round_hint()
 {
-    skill_override = 1;
+    level notify( "end_of_round" );
 
-	// CODER_MOD: Bryce (05/08/08): Useful output for debugging replay system
-	/#
-	if( getdebugdvar( "replay_debug" ) == "1" )
-		println("File: _gameskill.gsc. Function: setSkill()\n");
-	#/
-	
-	if ( !isdefined( level.script ) )
-		level.script = tolower( getdvar( "mapname" ) );
-	
+	huds = [];
+	huds[huds.size] = level.chalk_hud1;
 
-	if ( !isdefined( reset ) || reset == false )
+	if( level.round_number > 5 && level.round_number < 11 )
 	{
-		if ( isdefined( level.gameSkill ) )
+		huds[huds.size] = level.chalk_hud2;
+	}
+
+	time = level.zombie_vars["zombie_between_round_time"];
+	for( i = 0; i < huds.size; i++ )
+	{
+		huds[i] FadeOverTime( time * 0.25 );
+		huds[i].color = ( 1, 1, 1 );
+	}
+	if(IsDefined(level.eggs) && level.eggs !=1)
+	{
+		if(IsDefined(level.doground_nomusic  && level.doground_nomusic == 0 ))
 		{
-			// CODER_MOD: Bryce (05/08/08): Useful output for debugging replay system
-			/#
-			if( getdebugdvar( "replay_debug" ) == "1" )
-				println("File: _gameskill.gsc. Function: setSkill() - COMPLETE EARLY\n");
-			#/
-			return;
+		setmusicstate("round_end");
+		wait( time * 0.25 );
+	}
+		else if(IsDefined(level.doground_nomusic  && level.doground_nomusic == 1 ))
+		{
+			play_sound_at_pos( "bright_sting", ( 0, 0, 0 ) );
+				
 		}
-	
-		if ( !isdefined( level.custom_player_attacker ) )
-			level.custom_player_attacker = ::return_false;
-	
-		level.global_damage_func_ads = ::empty_kill_func; 
-		level.global_damage_func = ::empty_kill_func; 
-		level.global_kill_func = ::empty_kill_func; 
-		if ( getdvar( "arcademode" ) == "1" )
-			thread maps\_arcademode::main();
-	
-		// first init stuff
-		set_console_status();
-		flag_init( "player_has_red_flashing_overlay" );
-		flag_init( "player_is_invulnerable" );
-		flag_clear( "player_has_red_flashing_overlay" );
-		flag_clear( "player_is_invulnerable" );
-		level.difficultyType[ 0 ] = "easy";
-		level.difficultyType[ 1 ] = "normal";
-		level.difficultyType[ 2 ] = "hardened";
-		level.difficultyType[ 3 ] = "veteran";
-	
-		level.difficultyString[ "easy" ] = &"GAMESKILL_EASY";
-		level.difficultyString[ "normal" ] = &"GAMESKILL_NORMAL";
-		level.difficultyString[ "hardened" ] = &"GAMESKILL_HARDENED";
-		level.difficultyString[ "veteran" ] = &"GAMESKILL_VETERAN";
-//		thread update_skill_on_change();
-		/#
-		thread playerHealthDebug();
-		#/ 
 	}
 
-	level.gameSkill = getdvarint( "g_gameskill" );
-	if ( isdefined( skill_override ) )
-		level.gameSkill = skill_override;
-	setdvar( "saved_gameskill", level.gameSkill );
-
-
-	switch (level.gameSkill)
+	// Pulse
+	fade_time = 0.5;
+	steps =  ( time * 0.5 ) / fade_time;
+	for( q = 0; q < steps; q++ )
 	{
-		case 0:
-			setdvar ("currentDifficulty", "easy");	
-			break;
-		case 1:
-			setdvar ("currentDifficulty", "normal");
-			break;
-		case 2:
-			setdvar ("currentDifficulty", "hardened");
-			break;
-		case 3:
-			setdvar ("currentDifficulty", "veteran");	
-			break;
-	}
-	
-// 	createprintchannel( "script_autodifficulty" );
-	
-	if ( getdvar( "autodifficulty_playerDeathTimer" ) == "" )
-		setdvar( "autodifficulty_playerDeathTimer", 0 );
-	
-	anim.run_accuracy = 0.5;
-
-	logString( "difficulty: " + level.gameSkill );
-
-	// if ( getdvar( "autodifficulty_frac" ) == "" )
-	setdvar( "autodifficulty_frac", 0 );// disabled for now
-	
-	// Turn back on coop difficulty scaling!
-	setdvar( "coop_difficulty_scaling", 1 );
-	
-	level.difficultySettings_stepFunc_percent = [];
-	level.difficultySettings_frac_data_points = [];
-	level.auto_adjust_threatbias = true;
-		
-	setTakeCoverWarnings();
-	thread increment_take_cover_warnings_on_death();
-		
-	level.mg42badplace_mintime = 8;// minimum # of seconds a badplace is created on an mg42 after its operator dies
-	level.mg42badplace_maxtime = 16;// maximum # of seconds a badplace is created on an mg42 after its operator dies
-
-	 // anim.playerGrenadeBaseTime
-	add_fractional_data_point( "playerGrenadeBaseTime", 0.0, 50000 );
-	add_fractional_data_point( "playerGrenadeBaseTime", 0.25, 40000 ); // original easy
-	add_fractional_data_point( "playerGrenadeBaseTime", 0.75, 25000 ); // original normal
-	add_fractional_data_point( "playerGrenadeBaseTime", 1.0, 13500 );
-	level.difficultySettings[ "playerGrenadeBaseTime" ][ "hardened" ] = 10000;
-	level.difficultySettings[ "playerGrenadeBaseTime" ][ "veteran" ] = 0;
-
-	 // anim.playerGrenadeRangeTime
-	add_fractional_data_point( "playerGrenadeRangeTime", 0.0, 22000 );
-	add_fractional_data_point( "playerGrenadeRangeTime", 0.25, 20000 ); // original easy
-	add_fractional_data_point( "playerGrenadeRangeTime", 0.75, 15000 ); // original normal
-	add_fractional_data_point( "playerGrenadeRangeTime", 1.0, 7500 );
-	level.difficultySettings[ "playerGrenadeRangeTime" ][ "hardened" ] = 5000;
-	level.difficultySettings[ "playerGrenadeRangeTime" ][ "veteran" ] = 1;
-
-	// time between instances where 2 grenades land near player at once( hardcoded to never happen in easy )
-	add_fractional_data_point( "playerDoubleGrenadeTime", 0.25, 60 * 60 * 1000 ); // original easy
-	add_fractional_data_point( "playerDoubleGrenadeTime", 0.75, 120 * 1000 ); // original normal
-	add_fractional_data_point( "playerDoubleGrenadeTime", 1.0, 20 * 1000 );
-	level.difficultySettings[ "playerDoubleGrenadeTime" ][ "hardened" ] = 15 * 1000;
-	level.difficultySettings[ "playerDoubleGrenadeTime" ][ "veteran" ] = 0;
-
-	level.difficultySettings[ "double_grenades_allowed" ][ "easy" ] = false;
-	level.difficultySettings[ "double_grenades_allowed" ][ "normal" ] = true;
-	level.difficultySettings[ "double_grenades_allowed" ][ "hardened" ] = true;
-	level.difficultySettings[ "double_grenades_allowed" ][ "veteran" ] = true;
-	level.difficultySettings_stepFunc_percent[ "double_grenades_allowed" ] = 0.75;
-
-
-	add_fractional_data_point( "player_deathInvulnerableTime", 0.25, 4000 ); // original easy
-	add_fractional_data_point( "player_deathInvulnerableTime", 0.75, 1700 ); // original normal
-	add_fractional_data_point( "player_deathInvulnerableTime", 1.0, 850 );
-	level.difficultySettings[ "player_deathInvulnerableTime" ][ "hardened" ] = 600;
-	level.difficultySettings[ "player_deathInvulnerableTime" ][ "veteran" ] = 100;
-	
-	add_fractional_data_point( "threatbias", 0.0, 80 );
-	add_fractional_data_point( "threatbias", 0.25, 100 ); // original easy
-	add_fractional_data_point( "threatbias", 0.75, 150 ); // original normal
-	add_fractional_data_point( "threatbias", 1.0, 165 );
-	level.difficultySettings[ "threatbias" ][ "hardened" ] = 200;
-	level.difficultySettings[ "threatbias" ][ "veteran" ] = 400;
-
-	 // level.longRegenTime
-	 /* 
- 	redFlashingOverlay() controls how long the overlay flashes, this var controls how long it takes
- 	before your health comes back
-	 */ 
-	add_fractional_data_point( "longRegenTime", 1.0, 5000 );
-	level.difficultySettings[ "longRegenTime" ][ "hardened" ] = 5000;
-	level.difficultySettings[ "longRegenTime" ][ "veteran" ] = 5000;
-
-	 // level.healthOverlayCutoff
-	add_fractional_data_point( "healthOverlayCutoff", 0.25, 0.01 ); // original easy
-	add_fractional_data_point( "healthOverlayCutoff", 0.75, 0.2 ); // original normal
-	add_fractional_data_point( "healthOverlayCutoff", 1.0, 0.25 );
-	level.difficultySettings[ "healthOverlayCutoff" ][ "hardened" ] = 0.3;
-	level.difficultySettings[ "healthOverlayCutoff" ][ "veteran" ] = 0.5;
-
-	// level.healthOverlayCutoff
-	add_fractional_data_point( "base_enemy_accuracy", 0.25, 1 ); // original easy
-	add_fractional_data_point( "base_enemy_accuracy", 0.75, 1 ); // original normal
-	level.difficultySettings[ "base_enemy_accuracy" ][ "hardened" ] = 1.3;
-	level.difficultySettings[ "base_enemy_accuracy" ][ "veteran" ] = 1.3;
-	
-	// lower numbers = higher accuracy for AI at a distance
-	add_fractional_data_point( "accuracyDistScale", 0.25, 1.0 ); // original easy
-	add_fractional_data_point( "accuracyDistScale", 0.75, 1.0 ); // original normal
-	level.difficultySettings[ "accuracyDistScale" ][ "hardened" ] = 1.0;
-	level.difficultySettings[ "accuracyDistScale" ][ "veteran" ]  = 0.5;
-
-	 // level.playerDifficultyHealth
-	add_fractional_data_point( "playerDifficultyHealth", 0.0, 550 );
-	add_fractional_data_point( "playerDifficultyHealth", 0.25, 475 ); // original easy
-	add_fractional_data_point( "playerDifficultyHealth", 0.75, 310 ); // original normal
-	add_fractional_data_point( "playerDifficultyHealth", 1.0, 210 );
-	level.difficultySettings[ "playerDifficultyHealth" ][ "hardened" ] = 165;
-	level.difficultySettings[ "playerDifficultyHealth" ][ "veteran" ] = 115;
-
-	// anim.min_sniper_burst_delay_time
-	add_fractional_data_point( "min_sniper_burst_delay_time", 0.0, 3.5 );
-	add_fractional_data_point( "min_sniper_burst_delay_time", 0.25, 3.0 ); // original easy
-	add_fractional_data_point( "min_sniper_burst_delay_time", 0.75, 2.0 ); // original normal
-	add_fractional_data_point( "min_sniper_burst_delay_time", 1.0, 1.80 );
-	level.difficultySettings[ "min_sniper_burst_delay_time" ][ "hardened" ] = 1.5;
-	level.difficultySettings[ "min_sniper_burst_delay_time" ][ "veteran" ] = 1.1;
-
-	// anim.max_sniper_burst_delay_time
-	add_fractional_data_point( "max_sniper_burst_delay_time", 0.0, 4.5 );
-	add_fractional_data_point( "max_sniper_burst_delay_time", 0.25, 4.0 ); // original easy
-	add_fractional_data_point( "max_sniper_burst_delay_time", 0.75, 3.0 ); // original normal
-	add_fractional_data_point( "max_sniper_burst_delay_time", 1.0, 2.5 );
-	level.difficultySettings[ "max_sniper_burst_delay_time" ][ "hardened" ] = 2.0;
-	level.difficultySettings[ "max_sniper_burst_delay_time" ][ "veteran" ] = 1.5;
-
-
-	add_fractional_data_point( "dog_health", 0.0, 0.2 );
-	add_fractional_data_point( "dog_health", 0.25, 0.25 ); // original easy
-	add_fractional_data_point( "dog_health", 0.75, 0.75 ); // original normal
-	add_fractional_data_point( "dog_health", 1.0, 0.8 );
-	level.difficultySettings[ "dog_health" ][ "hardened" ] = 1.0;
-	level.difficultySettings[ "dog_health" ][ "veteran" ] = 1.0;
-
-
-	add_fractional_data_point( "dog_presstime", 0.25, 415 ); // original easy
-	add_fractional_data_point( "dog_presstime", 0.75, 375 ); // original normal
-	level.difficultySettings[ "dog_presstime" ][ "hardened" ] = 250;
-	level.difficultySettings[ "dog_presstime" ][ "veteran" ] = 225;
-	
-	level.difficultySettings[ "dog_hits_before_kill" ][ "easy" ] = 2;
-	level.difficultySettings[ "dog_hits_before_kill" ][ "normal" ] = 1;
-	level.difficultySettings[ "dog_hits_before_kill" ][ "hardened" ] = 0;
-	level.difficultySettings[ "dog_hits_before_kill" ][ "veteran" ] = 0;
-	level.difficultySettings_stepFunc_percent[ "dog_hits_before_kill" ] = 0.5;
-	
-
-	// anim.pain_test
-	level.difficultySettings[ "pain_test" ][ "easy" ] = ::always_pain;
-	level.difficultySettings[ "pain_test" ][ "normal" ] = ::always_pain;
-	level.difficultySettings[ "pain_test" ][ "hardened" ] = ::pain_protection;
-	level.difficultySettings[ "pain_test" ][ "veteran" ] = ::pain_protection;
-	anim.pain_test = level.difficultySettings[ "pain_test"  ][ get_skill_from_index( level.gameskill ) ];
-
-	 // missTime is a number based on the distance from the AI to the player + some baseline
-	 // it simulates bad aim as the AI starts shooting, and helps give the player a warning before they get hit.
-	 // this is used for auto and semi auto.
-	 // missTime = missTimeConstant + distance * missTimeDistanceFactor
-	
-	level.difficultySettings[ "missTimeConstant" ][ "easy" ]     = 1.0; // 0.2;// 0.3;
-	level.difficultySettings[ "missTimeConstant" ][ "normal" ]   = 0.05;// 0.1;
-	level.difficultySettings[ "missTimeConstant" ][ "hardened" ] = 0;// 0.04;
-	level.difficultySettings[ "missTimeConstant" ][ "veteran" ]  = 0;// 0.03;
-	// determines which misstime constant to use based on difficulty frac. Hard and Vet use their own settings.
-	level.difficultySettings_stepFunc_percent[ "missTimeConstant" ] = 0.5;
-
-	
-	level.difficultySettings[ "missTimeDistanceFactor" ][ "easy" ]     = 0.8  / 1000; // 0.4
-	level.difficultySettings[ "missTimeDistanceFactor" ][ "normal" ]   = 0.1  / 1000;
-	level.difficultySettings[ "missTimeDistanceFactor" ][ "hardened" ] = 0.05 / 1000;
-	level.difficultySettings[ "missTimeDistanceFactor" ][ "veteran" ]  = 0;
-	// determines which missTimeDistanceFactor to use based on difficulty frac. Hard and Vet use their own settings.
-	level.difficultySettings_stepFunc_percent[ "missTimeDistanceFactor" ] = 0.5;
-	
-	add_fractional_data_point( "flashbangedInvulFactor", 0.25, 0.25 ); // original easy
-	add_fractional_data_point( "flashbangedInvulFactor", 0.75, 0.0 ); // original normal
-	level.difficultySettings[ "flashbangedInvulFactor" ][ "easy" ]     = 0.25;
-	level.difficultySettings[ "flashbangedInvulFactor" ][ "normal" ]   = 0;
-	level.difficultySettings[ "flashbangedInvulFactor" ][ "hardened" ] = 0;
-	level.difficultySettings[ "flashbangedInvulFactor" ][ "veteran" ]  = 0;
-
-		// level.invulTime_preShield: time player is invulnerable when hit before their health is low enough for a red overlay( should be very short )
-		add_fractional_data_point( "invulTime_preShield", 0.0, 0.7 );
-		add_fractional_data_point( "invulTime_preShield", 0.25, 0.6 ); // original easy
-		add_fractional_data_point( "invulTime_preShield", 0.75, 0.35 ); // original normal
-		add_fractional_data_point( "invulTime_preShield", 1.0, 0.3 );
-		level.difficultySettings[ "invulTime_preShield" ][ "hardened" ] = 0.1;
-		level.difficultySettings[ "invulTime_preShield" ][ "veteran" ] = 0.0;
-
-		// level.invulTime_onShield: time player is invulnerable when hit the first time they get a red health overlay( should be reasonably long )
-		add_fractional_data_point( "invulTime_onShield", 0.0, 1.0 );
-		add_fractional_data_point( "invulTime_onShield", 0.25, 0.8 ); // original easy
-		add_fractional_data_point( "invulTime_onShield", 0.75, 0.5 ); // original normal
-		add_fractional_data_point( "invulTime_onShield", 1.0, 0.3 );
-		level.difficultySettings[ "invulTime_onShield"  ][ "hardened" ] = 0.1;
-		level.difficultySettings[ "invulTime_onShield"  ][ "veteran" ] = 0.05;
-
-		// level.invulTime_postShield: time player is invulnerable when hit after the red health overlay is already up( should be short )
-		add_fractional_data_point( "invulTime_postShield", 0.0, 0.6 );
-		add_fractional_data_point( "invulTime_postShield", 0.25, 0.5 ); // original easy
-		add_fractional_data_point( "invulTime_postShield", 0.75, 0.3 ); // original normal
-		add_fractional_data_point( "invulTime_postShield", 1.0, 0.2 );
-		level.difficultySettings[ "invulTime_postShield" ][ "hardened" ] = 0.1;
-		level.difficultySettings[ "invulTime_postShield" ][ "veteran" ] = 0.0;
-
-		// level.playerHealth_RegularRegenDelay
-		// The delay before you regen health after getting hurt
-		add_fractional_data_point( "playerHealth_RegularRegenDelay", 0.0, 3500 );
-		add_fractional_data_point( "playerHealth_RegularRegenDelay", 0.25, 3000 ); // original easy
-		add_fractional_data_point( "playerHealth_RegularRegenDelay", 0.75, 2400 ); // original normal
-		add_fractional_data_point( "playerHealth_RegularRegenDelay", 1.0, 1500 );
-		level.difficultySettings[ "playerHealth_RegularRegenDelay" ][ "hardened" ] = 1200;
-		level.difficultySettings[ "playerHealth_RegularRegenDelay" ][ "veteran" ] = 1200;
-
-		// level.worthyDamageRatio( player must recieve this much damage as a fraction of maxhealth to get invulTime. )
-		add_fractional_data_point( "worthyDamageRatio", 0.25, 0.0 ); // original easy
-		add_fractional_data_point( "worthyDamageRatio", 0.75, 0.1 ); // original normal
-		level.difficultySettings[ "worthyDamageRatio" ][ "hardened" ] = 0.1;
-		level.difficultySettings[ "worthyDamageRatio" ][ "veteran" ] = 0.1;
-
-		// level.explosiveplanttime
-		level.difficultySettings[ "explosivePlantTime" ][ "easy" ] = 10;
-		level.difficultySettings[ "explosivePlantTime" ][ "normal" ] = 10; 
-		level.difficultySettings[ "explosivePlantTime" ][ "hardened" ] = 5; 
-		level.difficultySettings[ "explosivePlantTime" ][ "veteran" ] = 5; 
-		level.explosiveplanttime = level.difficultySettings[ "explosivePlantTime"  ][ get_skill_from_index( level.gameskill ) ];
-
-		// anim.difficultyBasedAccuracy
-		level.difficultySettings[ "difficultyBasedAccuracy" ][ "easy" ] = 1;
-		level.difficultySettings[ "difficultyBasedAccuracy" ][ "normal" ] = 1;
-		level.difficultySettings[ "difficultyBasedAccuracy" ][ "hardened" ] = 1;
-		level.difficultySettings[ "difficultyBasedAccuracy" ][ "veteran" ] = 1.25;
-		anim.difficultyBasedAccuracy = getRatio( "difficultyBasedAccuracy", level.gameskill, level.gameskill );
-
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "easy" ][0] 		= 1.0;
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "easy" ][1] 		= 0.9; 
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "easy" ][2] 		= 0.8; 
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "easy" ][3] 		= 0.7; 
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "normal" ][0] 		= 1.0; // one player		
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "normal" ][1] 		= 0.9; // two players
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "normal" ][2] 		= 0.8; // three players
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "normal" ][3] 		= 0.7; // four players
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "hardened" ][0] 	= 1.00; 
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "hardened" ][1] 	= 0.9; 
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "hardened" ][2] 	= 0.8;
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "hardened" ][3] 	= 0.7; 
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "veteran" ][0] 		= 1.0; 
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "veteran" ][1] 		= 0.9; 
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "veteran" ][2] 		= 0.8; 
-		level.difficultySettings[ "coopPlayer_deathInvulnerableTime" ][ "veteran" ][3] 		= 0.7; 
-
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "easy" ][0] = 1.00; 
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "easy" ][1] = 0.95; 
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "easy" ][2] = 0.8; 
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "easy" ][3] = 0.75; 
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "normal" ][0] = 1.00; // one player		
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "normal" ][1] = 0.9; // two players
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "normal" ][2] = 0.8; // three players
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "normal" ][3] = 0.7; // four players
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "hardened" ][0] = 1.00; 
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "hardened" ][1] = 0.85; 
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "hardened" ][2] = 0.7;
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "hardened" ][3] = 0.65; 
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "veteran" ][0] = 1.00; 
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "veteran" ][1] = 0.8; 
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "veteran" ][2] = 0.6; 
-		level.difficultySettings[ "coopPlayerDifficultyHealth" ][ "veteran" ][3] = 0.5; 
-	
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "easy" ][0] = 1; 
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "easy" ][1] = 1.1; 
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "easy" ][2] = 1.2; 
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "easy" ][3] = 1.3;
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "normal" ][0] = 1; // one player		
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "normal" ][1] = 1.1; // two players
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "normal" ][2] = 1.3; // three players
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "normal" ][3] = 1.5; // four players
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "hardened" ][0] = 1.0; 
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "hardened" ][1] = 1.2; 
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "hardened" ][2] = 1.4; 
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "hardened" ][3] = 1.6; 
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "veteran" ][0] = 1;
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "veteran" ][1] = 1.3; 
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "veteran" ][2] = 1.6; 
-		level.difficultySettings[ "coopEnemyAccuracyScalar" ][ "veteran" ][3] = 2; 
-
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "easy" ][0] = 1; 
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "easy" ][1] = 0.9; 
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "easy" ][2] = 0.8; 
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "easy" ][3] = 0.7;
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "normal" ][0] = 1; // one player		
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "normal" ][1] = 0.8; // two players
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "normal" ][2] = 0.7; // three players
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "normal" ][3] = 0.6; // four players
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "hardened" ][0] = 1; 
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "hardened" ][1] = 0.7; 
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "hardened" ][2] = 0.5; 
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "hardened" ][3] = 0.5; 
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "veteran" ][0] = 1;
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "veteran" ][1] = 0.7; 
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "veteran" ][2] = 0.5; 
-		level.difficultySettings[ "coopFriendlyAccuracyScalar" ][ "veteran" ][3] = 0.4; 
-
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "easy" ][0] = 1; 
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "easy" ][1] = 1.1; 
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "easy" ][2] = 1.2; 
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "easy" ][3] = 1.3;
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "normal" ][0] = 1; // one player		
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "normal" ][1] = 2; // two players
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "normal" ][2] = 3; // three players
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "normal" ][3] = 4; // four players
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "hardened" ][0] = 1.0; 
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "hardened" ][1] = 3; 
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "hardened" ][2] = 6; 
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "hardened" ][3] = 9; 
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "veteran" ][0] = 1;
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "veteran" ][1] = 10; 
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "veteran" ][2] = 20; 
-		level.difficultySettings[ "coopFriendlyThreatBiasScalar" ][ "veteran" ][3] = 30; 
-
-
-
-		 // lateral accuracy modifier
-		level.difficultySettings[ "lateralAccuracyModifier" ][ "easy" ]     = 300;
-		level.difficultySettings[ "lateralAccuracyModifier" ][ "normal" ]   = 700;
-		level.difficultySettings[ "lateralAccuracyModifier" ][ "hardened" ] = 1000;
-		level.difficultySettings[ "lateralAccuracyModifier" ][ "veteran" ]  = 2500;
-		
-	
-	// in case there are no enties in the map. 
-	level.lastPlayerSighted = 0;
-	
-	// only easy and normal do adjusting
-	difficulty_starting_frac[ "easy" ] = 0.25;
-	difficulty_starting_frac[ "normal" ] = 0.75;
-	
-	if ( level.gameskill <= 1 )
-	{
-//		if ( aa_should_start_fresh() )
+		for( i = 0; i < huds.size; i++ )
 		{
-			// started over so reset difficulty evaluation
-			dif_frac = difficulty_starting_frac[ get_skill_from_index( level.gameskill ) ];
-			dif_frac = int( dif_frac * 100 );
-			setdvar( "autodifficulty_frac", dif_frac );
+			if( !IsDefined( huds[i] ) )
+			{
+				continue;
+			}
+
+			huds[i] FadeOverTime( fade_time );
+			huds[i].alpha = 0;
 		}
 
-		set_difficulty_from_current_aa_frac();
+		wait( fade_time );
+
+		for( i = 0; i < huds.size; i++ )
+		{
+			if( !IsDefined( huds[i] ) )
+			{
+				continue;
+			}
+
+			huds[i] FadeOverTime( fade_time );
+			huds[i].alpha = 1;		
+		}
+
+		wait( fade_time );
 	}
-	else
+
+	for( i = 0; i < huds.size; i++ )
 	{
-		set_difficulty_from_locked_settings();
+		if( !IsDefined( huds[i] ) )
+		{
+			continue;
+		}
+
+		huds[i] FadeOverTime( time * 0.25 );
+		//		huds[i].color = ( 0.8, 0, 0 );
+		huds[i].color = ( 0.423, 0.004, 0 );
+		huds[i].alpha = 1;
 	}
-
-	setdvar( "autodifficulty_original_setting", level.gameskill );
-	setsaveddvar( "player_meleeDamageMultiplier", 100 / 250 );
-	
-	// Sets lateral accuracy so AI can hit you more as you move around
-	//setdvar( "ai_accu_player_lateral_speed", int(getRatio( "lateralAccuracyModifier", level.gameskill, level.gameskill )) );
-	
-	// SCRIPTER_MOD: JesseS (6/4/2007): added coop enemy accuracy scalar
-	thread coop_enemy_accuracy_scalar_watcher();
-	thread coop_friendly_accuracy_scalar_watcher();
-
-	// Makes the coop players get targeted more often	
-	thread coop_player_threat_bias_adjuster();
-
-	thread coop_spawner_count_adjuster();
-	
-	// CODER_MOD: Bryce (05/08/08): Useful output for debugging replay system
-	/#
-	if( getdebugdvar( "replay_debug" ) == "1" )
-		println("File: _gameskill.gsc. Function: setSkill() - COMPLETE\n");
-	#/
 }
