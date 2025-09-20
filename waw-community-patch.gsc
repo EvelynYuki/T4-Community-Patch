@@ -413,7 +413,7 @@ print_watermark_messages()
     self endon( "disconnect" );
     
     messages = [];
-    messages[ messages.size ] = "^6WAW Community Patch ^2.0";
+    messages[ messages.size ] = "^6WAW Community Patch ^22.0";
 
     // still print out the version on pre-pluto refactor update
     if ( is_pre_refactor() )
