@@ -38,7 +38,6 @@ init()
     }
 
     // setup custom dvars
-    // on pre-refactor pluto, also does value checking of certain dvars
     thread init_dvars();
 
     // wait til players have spawned
@@ -871,39 +870,39 @@ chalk_round_hint()
 	huds = [];
 	huds[huds.size] = level.chalk_hud1;
 
-	if( level.round_number > 5 && level.round_number < 11 )
+	if ( level.round_number > 5 && level.round_number < 11 )
 	{
 		huds[huds.size] = level.chalk_hud2;
 	}
 
 	time = level.zombie_vars["zombie_between_round_time"];
-	for( i = 0; i < huds.size; i++ )
+	for ( i = 0; i < huds.size; i++ )
 	{
 		huds[i] FadeOverTime( time * 0.25 );
 		huds[i].color = ( 1, 1, 1 );
 	}
-	if(IsDefined(level.eggs) && level.eggs !=1)
+
+	if ( IsDefined( level.eggs) && level.eggs !=1)
 	{
-		if(IsDefined(level.doground_nomusic  && level.doground_nomusic == 0 ))
+		if ( IsDefined( level.doground_nomusic && level.doground_nomusic == 0 ) )
 		{
-		setmusicstate("round_end");
-		wait( time * 0.25 );
-	}
-		else if(IsDefined(level.doground_nomusic  && level.doground_nomusic == 1 ))
+            setmusicstate("round_end");
+            wait( time * 0.25 );
+        }
+		else if ( IsDefined( level.doground_nomusic && level.doground_nomusic == 1 ) )
 		{
 			play_sound_at_pos( "bright_sting", ( 0, 0, 0 ) );
-				
 		}
 	}
 
 	// Pulse
 	fade_time = 0.5;
 	steps =  ( time * 0.5 ) / fade_time;
-	for( q = 0; q < steps; q++ )
+	for ( q = 0; q < steps; q++ )
 	{
-		for( i = 0; i < huds.size; i++ )
+		for ( i = 0; i < huds.size; i++ )
 		{
-			if( !IsDefined( huds[i] ) )
+			if ( !IsDefined( huds[i] ) )
 			{
 				continue;
 			}
@@ -914,9 +913,9 @@ chalk_round_hint()
 
 		wait( fade_time );
 
-		for( i = 0; i < huds.size; i++ )
+		for ( i = 0; i < huds.size; i++ )
 		{
-			if( !IsDefined( huds[i] ) )
+			if ( !IsDefined( huds[i] ) )
 			{
 				continue;
 			}
@@ -928,15 +927,14 @@ chalk_round_hint()
 		wait( fade_time );
 	}
 
-	for( i = 0; i < huds.size; i++ )
+	for ( i = 0; i < huds.size; i++ )
 	{
-		if( !IsDefined( huds[i] ) )
+		if ( !IsDefined( huds[i] ) )
 		{
 			continue;
 		}
 
 		huds[i] FadeOverTime( time * 0.25 );
-		//		huds[i].color = ( 0.8, 0, 0 );
 		huds[i].color = ( 0.423, 0.004, 0 );
 		huds[i].alpha = 1;
 	}
