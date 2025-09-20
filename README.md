@@ -1,10 +1,10 @@
-# [DOWNLOAD](https://gitlab.com/-/project/69300023/uploads/e58d3aed1074c4ccb355dff9fda4cd3b/waw-community-patch.gsc)
+# [DOWNLOAD](https://gitlab.com/-/project/69300023/uploads/760059650bcde59463814fd5bce4a30a/waw-community-patch.gsc)
 
 # WAW-Community-Patch
 A patch for playing World at War Zombies competitively.
 
 # Installing
-1. Download the patch from [this link](https://gitlab.com/-/project/69300023/uploads/e58d3aed1074c4ccb355dff9fda4cd3b/waw-community-patch.gsc) or from the blue text above, DO NOT download the code file.
+1. Download the patch from [this link](https://gitlab.com/-/project/69300023/uploads/760059650bcde59463814fd5bce4a30a/waw-community-patch.gsc) or from the blue text above, DO NOT download the code file.
 2. Place the patch in `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
 
 > [!TIP]
@@ -114,4 +114,5 @@ Every file loaded into a game of World at War has a unique CRC32 checksum, if a 
 
 |         File Name         | Version |    CRC32     |
 | :-----------------------: | :-----: | :----------: |
+| `waw-community-patch.gsc` |   2.1   | `0x92EB8011` |
 | `waw-community-patch.gsc` |   2.0   | `0x831806BF` |

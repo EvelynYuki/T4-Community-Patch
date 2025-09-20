@@ -61,6 +61,13 @@ on_player_spawned()
     level endon( "intermission" );
     self endon( "disconnect" );
 
+    // watch for banned fps changes
+    // keep the isbot check though
+    if ( !self isbot() )
+    {
+        self thread watch_player_maxfps();
+    }
+
     // total timer and round timer
     level thread init_hud();
 
@@ -69,7 +76,7 @@ on_player_spawned()
     
     // toggle flashing of checksums on certain rounds
     // only do this on stock maps
-    if ( is_stock_map() && !is_pre_refactor() )
+    if ( is_stock_map() )
     {
         level thread checksums_watcher();
     }
@@ -148,27 +155,6 @@ init_dvars()
 
     // dvar_name, expected_value, reset_value, change_func
     dvar_queue = [];
-
-    // cheat dvars
-    if ( is_pre_refactor() )
-    {
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "cl_noprint",                           "0",                    true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_chest_movable",                  "1",                    true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "ai_disableSpawn",                      "0",                    true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "zombie_reachin_freq",                  "50",                   true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "zombie_taunt_freq",                    "5",                    true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_hudDamageIconTime",                 "2000",                 true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "player_reviveTriggerRadius",           "64",                   true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "magic_box_explore_only",               "1",                    true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "jump_height",                          "39",                   true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "jump_stepSize",                        "18",                   true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "player_clipSizeMultiplier",            "1",                    true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapReloadMultiplier",            "0.5",                  true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapRateMultiplier",              "0.75",                 true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "player_burstFireCooldown",             "0.2",                  true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "player_sprintStrafeSpeedScale",        "0.667",                true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "perk_weapRateEnhanced",                "0",                    true,                   undefined );
-    }
 
     // force certain pluto things off
     dvar_queue[ dvar_queue.size ] = watch_dvar( "g_disable_zombie_grab",                "0",                    true,                   undefined );
@@ -323,7 +309,7 @@ checksums_watcher()
     // tracker for the checksum rounds, starting at 29
     next_checksum_round = 29;
 
-    // for the rest of the game, display checksums at the end of certain rounds
+    // for the rest of the game, display checksums at the start of certain rounds
     while ( true )
     {
         level waittill( "between_round_over" );
@@ -397,6 +383,25 @@ fixed_waffe_locker()
     }
 }
 
+// credit: pluto t5
+// - less than 20 fps will start to affect the reset time
+// - over 250 has a lot of weird movement changes
+watch_player_maxfps()
+{
+    self endon( "disconnect" );
+
+    for ( ;; )
+    {
+        wait 1.5;
+
+        maxfps = self getreportedmaxfps();
+        if ( maxfps < 20 || maxfps > 250 )
+        {
+            setcheatstate();
+        }
+    }
+}
+
 /*
 
     ########################################################################################################################
@@ -413,14 +418,12 @@ print_watermark_messages()
     self endon( "disconnect" );
     
     messages = [];
-    messages[ messages.size ] = "^6WAW Community Patch ^22.0";
-
-    // still print out the version on pre-pluto refactor update
-    if ( is_pre_refactor() )
-    {
-        messages[ messages.size ] = "^6Plutonium Version: ^2r" + get_plutonium_version();
-    }
-
+    
+    // current version, use this to cross ref the checksum
+    patch_version = "2.1";
+    messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
+    
+    // detect campaign exploit
     messages[ messages.size ] = "^6Campaign Difficulty: ^2" + get_difficulty_str();
     messages[ messages.size ] = "backspeed_message";
 
@@ -755,29 +758,6 @@ toggle_checksums()
     ########################################################################################################################
 
 */
-
-// credit: zio
-// this is intended for pre-refactor builds of pluto
-// will not work properly on versions after that
-get_plutonium_version()
-{
-    version = GetDvar( "version" );
-
-    // steam
-    if ( !isSubStr( version, "Plutonium" ) )
-    {
-        return 0;
-    }
-
-    parsed = getSubStr( version, 28, 32 );
-    return int( parsed );
-}
-
-is_pre_refactor()
-{
-    version = get_plutonium_version();
-    return version != 0;
-}
 
 is_stock_map()
 {
