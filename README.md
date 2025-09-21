@@ -107,7 +107,7 @@ This will detect if you have changed the campaign difficulty at the start of eac
 ## CRC32 Checksums
 Every file loaded into a game of World at War has a unique CRC32 checksum, if a file is changed at all or is completely new (GSC script or .FF file), that file will be displayed on the top left of Plutonium if the dvar `cg_flashScriptHashes` is set to `1`.
 
-> [!TIP]
+> [!CAUTION]
 > The patch will automatically show these for you at random, if the checksum of the patch does not match with the version shown at all times, the game is not legit.
 > 
 > The same applies if there are files being displayed that are not normally there.
