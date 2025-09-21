@@ -30,15 +30,20 @@ init()
     {
         return;
     }
-
-    // replace the round end function on der riese
-    if ( level.script == "nazi_zombie_factory" )
+    
+    // so we have proper round end notifiers
+    if ( is_map( "prototype" ) )
     {
-        replaceFunc( maps\_zombiemode::chalk_round_hint, ::chalk_round_hint );
+        func = getFunction( "maps/_zombiemode_utility", "play_sound_at_pos" );
+        replaceFunc( func, ::play_sound_at_pos_hk );
+    }
+    else
+    {
+        func = getFunction( "maps/_music", "setMusicState" );
+        replaceFunc( func, ::setMusicState_hk );
     }
 
     // setup custom dvars
-    // on pre-refactor pluto, also does value checking of certain dvars
     thread init_dvars();
 
     // wait til players have spawned
@@ -83,7 +88,7 @@ on_player_spawned()
 
     // destroy the fixed waffe hud at the end of round 1
     // also lock the value down
-    if ( level.script == "nazi_zombie_factory" )
+    if ( is_map( "factory" ) )
     {
         self thread fixed_waffe_watcher();
     }
@@ -166,7 +171,7 @@ init_dvars()
     dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_flashScriptHashes",                 "1",                    true,                   undefined );
     
     // fixed waffe feature
-    if ( level.script == "nazi_zombie_factory" )
+    if ( is_map( "factory" ) )
     {
         dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_waffe",                      "0",                    false,                  ::fixed_waffe_changed );
     }
@@ -222,13 +227,13 @@ init_hud()
     update_timers(); // populate timer dvars
 
     // insta rounds indicator, only on nacht and verruckt
-    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
+    if ( is_map( "prototype" ) || is_map( "asylum" ) )
     {
         level thread insta_round_indicator();
     }
 
     // if fixed waffe is enabled at the start, create the hud
-    if ( level.script == "nazi_zombie_factory" && is_fixed_waffe_enabled() )
+    if ( is_map( "factory" ) && is_fixed_waffe_enabled() )
     {
         create_fixed_waffe_hud();
     }
@@ -312,24 +317,32 @@ checksums_watcher()
     // for the rest of the game, display checksums at the start of certain rounds
     while ( true )
     {
-        level waittill( "between_round_over" );
+        level waittill( "end_of_round" );
 
         if ( level.round_number == next_checksum_round )
         {
-            wait RandomFloatRange( 0.05, 1.0 );
-            level thread toggle_checksums();
-
-            if ( level.script != "nazi_zombie_factory" )
+            // if its an insta we're not gonna display it just yet
+            // this is because of the insta indicator
+            next_round_health = simulate_round_health( 1 );
+            if ( GetDvar( "display_instas" ) == "1" && next_round_health <= 0 )
             {
-                next_checksum_round += RandomIntRange( 75, 100 );
+                next_checksum_round++;
             }
             else
             {
-                next_checksum_round += RandomIntRange( 15, 20 );
+                wait RandomFloatRange( 0.05, 1.0 );
+                level thread toggle_checksums();
+
+                if ( !is_map( "factory" ) )
+                {
+                    next_checksum_round += RandomIntRange( 300, 500 );
+                }
+                else
+                {
+                    next_checksum_round += RandomIntRange( 15, 20 );
+                }
             }
         }
-
-        wait 0.05;
     }
 }
 
@@ -338,23 +351,16 @@ fixed_waffe_watcher()
     level endon( "intermission" );
     self endon( "disconnect" );
 
+    // lock fixed waffe value at the end of round 1
     while ( true )
     {
-        while ( is_round_over() == false )
-        {
-            wait 0.05;
-        }
+        level waittill( "end_of_round" );
 
-        // lock fixed waffe value at the start of round 2
-        if ( level.round_number == 2 )
-        {
-            destroy_fixed_waffe_hud();
-            self IPrintLn( "^6Fixed Waffe: ^1Locked" );
-            level thread fixed_waffe_locker();
-            break;
-        }
+        destroy_fixed_waffe_hud();
+        self IPrintLn( "^6Fixed Waffe: ^1Locked" );
+        level thread fixed_waffe_locker();
 
-        wait 0.05;
+        break;
     }
 }
 
@@ -420,7 +426,7 @@ print_watermark_messages()
     messages = [];
     
     // current version, use this to cross ref the checksum
-    patch_version = "2.1";
+    patch_version = "2.2";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
     
     // detect campaign exploit
@@ -492,40 +498,28 @@ round_timer_think()
     
     while ( true )
     {
+        // restart the timer
+        level waittill( "start_of_round" );
+        level.round_timer_hud SetTimerUp( 0 );
         start_time = GetTime();
 
-        // actually wait til the round ends on der riese
-        // the mid-round dogs mess with the zombie total
-        if ( level.script == "nazi_zombie_factory" )
-        {
-            level waittill( "end_of_round" );
-        }
-        else
-        {
-            // wait for the round to end
-            while ( is_round_over() == false )
-            {
-                wait 0.05;
-            }
-        }
-        
-        // get the time in seconds
+        // pause when the round ends
+        level waittill( "end_of_round" );
         time = int( ( GetTime() - start_time ) / 1000 );
+        level.round_timer_hud thread pause_timer( time );
+    }
+}
 
-        // pause the timer
-        while ( level.zombie_total < 1 )
-        {
-            if ( time < 1 )
-            {
-                wait 0.05;
-                continue;
-            }
+pause_timer( time )
+{
+    level endon( "intermission" );
+    level endon( "timers_destroyed" );
+    level endon( "start_of_round" );
 
-            level.round_timer_hud SetTimer( time );
-            wait 0.05;
-        }
-
-        level.round_timer_hud SetTimerUp( 0 );
+    // pause the timer
+    while ( true )
+    {
+        self SetTimer( time );
         wait 0.05;
     }
 }
@@ -594,7 +588,7 @@ create_fixed_waffe_hud()
     level endon( "intermission" );
 
     // prevent any duplicates
-    if ( IsDefined( level.fixed_waffe_hud ) || level.script != "nazi_zombie_factory" )
+    if ( IsDefined( level.fixed_waffe_hud ) || is_map( "factory" ) )
     {
         return;
     }
@@ -761,8 +755,12 @@ toggle_checksums()
 
 is_stock_map()
 {
-    prefix = "nazi_zombie_";
-    return level.script == prefix + "prototype" || level.script == prefix + "asylum" || level.script == prefix + "sumpf" || level.script == prefix + "factory";
+    return is_map( "prototype" ) || is_map( "asylum" ) || is_map( "sumpf" ) || is_map( "factory" );
+}
+
+is_map( map_name )
+{
+    return level.script == "nazi_zombie_" + map_name;
 }
 
 get_difficulty_str()
@@ -840,21 +838,6 @@ validate_color( value )
     return value;
 }
 
-is_round_over()
-{
-    if ( GetAiSpeciesArray( "axis", "all" ).size > 0 )
-    {
-        return false;
-    }
-
-    if ( level.zombie_total > 0 )
-    {
-        return false;
-    }
-
-    return true;
-}
-
 /*
 
     ########################################################################################################################
@@ -864,80 +847,63 @@ is_round_over()
     ########################################################################################################################
 
 */
-chalk_round_hint()
+play_sound_at_pos_hk( ref, pos, ent )
 {
-    level notify( "end_of_round" );
+    // notify round start
+    if ( ref == "chalk_one_up" )
+    {
+        level notify( "start_of_round" );
+    }
 
-	huds = [];
-	huds[huds.size] = level.chalk_hud1;
+    // notify round end
+    if ( ref == "end_of_round" )
+    {
+        level notify( "end_of_round" );
+    }
 
-	if( level.round_number > 5 && level.round_number < 11 )
+	if( IsDefined( ent ) )
 	{
-		huds[huds.size] = level.chalk_hud2;
-	}
-
-	time = level.zombie_vars["zombie_between_round_time"];
-	for( i = 0; i < huds.size; i++ )
-	{
-		huds[i] FadeOverTime( time * 0.25 );
-		huds[i].color = ( 1, 1, 1 );
-	}
-	if(IsDefined(level.eggs) && level.eggs !=1)
-	{
-		if(IsDefined(level.doground_nomusic  && level.doground_nomusic == 0 ))
+		if( IsDefined( ent.script_soundalias ) )
 		{
-		setmusicstate("round_end");
-		wait( time * 0.25 );
-	}
-		else if(IsDefined(level.doground_nomusic  && level.doground_nomusic == 1 ))
+			PlaySoundAtPosition( ent.script_soundalias, pos ); 
+			return;
+		}
+
+		if( IsDefined( self.script_sound ) )
 		{
-			play_sound_at_pos( "bright_sting", ( 0, 0, 0 ) );
-				
+			ref = self.script_sound; 
 		}
 	}
 
-	// Pulse
-	fade_time = 0.5;
-	steps =  ( time * 0.5 ) / fade_time;
-	for( q = 0; q < steps; q++ )
+	if( ref == "none" )
 	{
-		for( i = 0; i < huds.size; i++ )
-		{
-			if( !IsDefined( huds[i] ) )
-			{
-				continue;
-			}
-
-			huds[i] FadeOverTime( fade_time );
-			huds[i].alpha = 0;
-		}
-
-		wait( fade_time );
-
-		for( i = 0; i < huds.size; i++ )
-		{
-			if( !IsDefined( huds[i] ) )
-			{
-				continue;
-			}
-
-			huds[i] FadeOverTime( fade_time );
-			huds[i].alpha = 1;		
-		}
-
-		wait( fade_time );
+		return; 
 	}
 
-	for( i = 0; i < huds.size; i++ )
+	if( !IsDefined( level.zombie_sounds[ref] ) )
 	{
-		if( !IsDefined( huds[i] ) )
-		{
-			continue;
-		}
-
-		huds[i] FadeOverTime( time * 0.25 );
-		//		huds[i].color = ( 0.8, 0, 0 );
-		huds[i].color = ( 0.423, 0.004, 0 );
-		huds[i].alpha = 1;
+		AssertMsg( "Sound \"" + ref + "\" was not put to the zombie sounds list, please use add_sound( ref, alias ) at the start of your level." ); 
+		return; 
 	}
+	
+	PlaySoundAtPosition( level.zombie_sounds[ref], pos ); 
+}
+
+setMusicState_hk(state)
+{
+	if(level.musicState != state)
+		setClientSysState("musicCmd", state );
+	level.musicState = state;
+
+    // notify round starts
+    if ( state == "round_begin" || state == "bright_sting" )
+    {
+        level notify( "start_of_round" );
+    }
+
+    // notify round end
+    if ( state == "round_end" )
+    {
+        level notify( "end_of_round" );
+    }
 }
