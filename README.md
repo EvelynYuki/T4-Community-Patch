@@ -34,7 +34,7 @@ On PC, side to side and backwards movement is slower than moving forwards. This 
 On Der Riese, the Wunderwaffe will bug out your health and is a run ending factor, this feature allows you to fix that.
 
 > [!CAUTION]
-> You must set this before the start of round 2, as the patch will lock this value for the remainder of the game.
+> You must set this before the end of round 1, as the patch will lock this value for the remainder of the game.
 
 |     Command     |            Description            |
 | :-------------: | :-------------------------------: |
