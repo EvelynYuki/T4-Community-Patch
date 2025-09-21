@@ -28,7 +28,7 @@ On PC, side to side and backwards movement is slower than moving forwards. This 
 > [!TIP]
 > You can set this in your config so it automatically sets the backspeed values.
 > 
-> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
+> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\profiles\$$$\config.cfg`
 
 ## Fixed Waffe
 On Der Riese, the Wunderwaffe will bug out your health and is a run ending factor, this feature allows you to fix that.
@@ -44,7 +44,7 @@ On Der Riese, the Wunderwaffe will bug out your health and is a run ending facto
 > [!TIP]
 > You can set this in your config so it automatically sets the fixed waffe value.
 > 
-> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
+> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\profiles\$$$\config.cfg`
 
 ## Insta Rounds Indicator
 This allows you to display what the next few insta-kill rounds are on Nacht and Verruckt.
@@ -60,7 +60,7 @@ This allows you to display what the next few insta-kill rounds are on Nacht and 
 > [!TIP]
 > You can set these in your config so it automatically sets the indicator settings to what you need them to be.
 > 
-> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg`
+> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\profiles\$$$\config.cfg`
 
 # Configurable Timers
 You can configure both timers featured in the patch to your liking, such as the colors or positions.
@@ -68,7 +68,7 @@ You can configure both timers featured in the patch to your liking, such as the 
 > [!TIP]
 > You should put these in your config, as they will not save if simply entered into the console.
 > 
-> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\plutonium.cfg` 
+> The config is located at `%LocalAppData%\Plutonium\storage\t4\players\profiles\$$$\config.cfg` 
 
 > [!TIP]
 > You can also run the command `disable_timers 1` to disable both timers for the rest of your game, as hud elements contribute to errors.
