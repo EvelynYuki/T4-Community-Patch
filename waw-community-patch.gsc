@@ -114,6 +114,10 @@ init_dvars()
     // create custom fixed waffe dvar
     init_dvar( "fixed_waffe", "0" );
 
+    // some people just paste in the 0 0 from their old config
+    // but that blocks the identifier so we have to reset it
+    reset_debug_offset_if_needed();
+
     // make sure the internal fixed waffe dvar is reset
     if ( !fixed_waffe_matches_internal() )
     {
@@ -426,7 +430,7 @@ print_watermark_messages()
     messages = [];
     
     // current version, use this to cross ref the checksum
-    patch_version = "2.2";
+    patch_version = "2.3";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
     
     // detect campaign exploit
@@ -743,6 +747,16 @@ toggle_checksums()
     cmdexec( "flashScriptHashes" );
 }
 
+reset_debug_offset_if_needed()
+{
+    debug_offset = parse_dvar_vec( "cg_debugInfoCornerOffset" );
+
+    if ( debug_offset[0] == 0 && debug_offset[1] == 0 )
+    {
+        SetDvar( "cg_debugInfoCornerOffset", "0 16" );
+    }
+}
+
 /*
 
     ########################################################################################################################
@@ -752,6 +766,22 @@ toggle_checksums()
     ########################################################################################################################
 
 */
+
+parse_dvar_vec( dvar_name )
+{
+    str_value = string( GetDvar( dvar_name ) );
+    tokens = StrTok( str_value, " " );
+
+    if ( !IsDefined( tokens ) || tokens.size < 2 )
+    {
+        return array( 0, 0 );
+    }
+
+    x = int( tokens[0] );
+    y = int( tokens[1] );
+
+    return array( x, y );
+}
 
 is_stock_map()
 {
@@ -836,6 +866,27 @@ validate_color( value )
     }
 
     return value;
+}
+
+// nacht and verruckt do not have this apparently
+array( a, b, c, d, e, f, g, h, i, j, k, l, m, n )
+{
+	array = [];
+	if ( IsDefined( a ) ) array[ 0] = a; else return array;
+	if ( IsDefined( b ) ) array[ 1] = b; else return array;
+	if ( IsDefined( c ) ) array[ 2] = c; else return array;
+	if ( IsDefined( d ) ) array[ 3] = d; else return array;
+	if ( IsDefined( e ) ) array[ 4] = e; else return array;
+	if ( IsDefined( f ) ) array[ 5] = f; else return array;
+	if ( IsDefined( g ) ) array[ 6] = g; else return array;
+	if ( IsDefined( h ) ) array[ 7] = h; else return array;
+	if ( IsDefined( i ) ) array[ 8] = i; else return array;
+	if ( IsDefined( j ) ) array[ 9] = j; else return array;
+	if ( IsDefined( k ) ) array[10] = k; else return array;
+	if ( IsDefined( l ) ) array[11] = l; else return array;
+	if ( IsDefined( m ) ) array[12] = m; else return array;
+	if ( IsDefined( n ) ) array[13] = n;
+	return array;
 }
 
 /*
