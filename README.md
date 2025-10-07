@@ -81,11 +81,11 @@ You can configure both timers featured in the patch to your liking, such as the 
 | `seta game_timer_y [value]`                 |                      Vertical position.                       |
 | `seta game_timer_horizontal_anchor [value]` | Horizontal anchor, can be used to easily change the position. |
 | `seta game_timer_vertical_anchor [value]`   |  Vertical anchor, can be used to easily change the position.  |
-| `seta game_timer_font_scale [value]`        |                   Font scale of the timer.                    |
-| `seta game_timer_font [value]`              |                      Font of the timer.                       |
-| `seta game_timer_r [value]`                 |               Red component of the timer color.               |
-| `seta game_timer_g [value]`                 |              Green component of the game color.               |
-| `seta game_timer_b [value]`                 |              Blue component of the timer color.               |
+| `seta game_timer_font_scale [value]`        |                 Font scale of the game timer.                 |
+| `seta game_timer_font [value]`              |                    Font of the game timer.                    |
+| `seta game_timer_r [value]`                 |            Red component of the game timer color.             |
+| `seta game_timer_g [value]`                 |           Green component of the game timer color.            |
+| `seta game_timer_b [value]`                 |            Blue component of the game timer color.            |
 
 ## Round Timer
 
@@ -95,11 +95,11 @@ You can configure both timers featured in the patch to your liking, such as the 
 | `seta round_timer_y [value]`                 |                      Vertical position.                       |
 | `seta round_timer_horizontal_anchor [value]` | Horizontal anchor, can be used to easily change the position. |
 | `seta round_timer_vertical_anchor [value]`   |  Vertical anchor, can be used to easily change the position.  |
-| `seta round_timer_font_scale [value]`        |                   Font scale of the timer.                    |
-| `seta round_timer_font [value]`              |                      Font of the timer.                       |
-| `seta round_timer_r [value]`                 |               Red component of the timer color.               |
-| `seta round_timer_g [value]`                 |              Green component of the game color.               |
-| `seta round_timer_b [value]`                 |              Blue component of the timer color.               |
+| `seta round_timer_font_scale [value]`        |                Font scale of the round timer.                 |
+| `seta round_timer_font [value]`              |                   Font of the round timer.                    |
+| `seta round_timer_r [value]`                 |            Red component of the round timer color.            |
+| `seta round_timer_g [value]`                 |           Green component of the round timer color.           |
+| `seta round_timer_b [value]`                 |           Blue component of the round timer color.            |
 
 ## Campaign Difficulty Detection
 This will detect if you have changed the campaign difficulty at the start of each game, you MUST set it to **Regular** as per the World at War rules.
