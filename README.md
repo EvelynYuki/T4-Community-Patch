@@ -1,4 +1,4 @@
-# [DOWNLOAD](https://gitlab.com/-/project/69300023/uploads/20fd7fc0cc6684258cf7b0631a8347ba/waw-community-patch.gsc)
+# [DOWNLOAD HERE](https://gitlab.com/-/project/69300023/uploads/20fd7fc0cc6684258cf7b0631a8347ba/waw-community-patch.gsc)
 
 # WAW-Community-Patch
 The community patch for playing World at War Zombies competitively.
