@@ -110,6 +110,7 @@ init_dvars()
 
     // automatically flash at the start of each game
     SetDvar( "cg_flashScriptHashes", "1" );
+    SetDvar( "cg_drawChecksums", "0" );
 
     // create custom fixed waffe dvar
     init_dvar( "fixed_waffe", "0" );
@@ -430,7 +431,7 @@ print_watermark_messages()
     messages = [];
     
     // current version, use this to cross ref the checksum
-    patch_version = "2.3";
+    patch_version = "2.4";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
     
     // detect campaign exploit
@@ -592,13 +593,13 @@ create_fixed_waffe_hud()
     level endon( "intermission" );
 
     // prevent any duplicates
-    if ( IsDefined( level.fixed_waffe_hud ) || is_map( "factory" ) )
+    if ( IsDefined( level.fixed_waffe_hud ) )
     {
         return;
     }
 
     level.fixed_waffe_hud =             create_simple_hud();
-    level.fixed_waffe_hud.y =           25;
+    level.fixed_waffe_hud.y =           15;
     level.fixed_waffe_hud.alignX =      "center";
     level.fixed_waffe_hud.alignY =      "top";
     level.fixed_waffe_hud.horzAlign =   "center";
