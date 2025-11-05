@@ -66,9 +66,15 @@ on_player_spawned()
     level endon( "intermission" );
     self endon( "disconnect" );
 
+    // host only
+    if ( self GetEntityNumber() > 0 )
+    {
+        return;
+    }
+
     // watch for banned fps changes
-    // keep the isbot check though
-    if ( !self isbot() )
+    // keep the IsBot check though
+    if ( !self IsBot() )
     {
         self thread watch_player_maxfps();
     }
@@ -115,8 +121,8 @@ init_dvars()
     // create custom fixed waffe dvar
     init_dvar( "fixed_waffe", "0" );
 
-    // some people just paste in the 0 0 from their old config
-    // but that blocks the identifier so we have to reset it
+    // some people like to make their cg_draw* dvars conflict
+    // with the identifier, so we'll need to fix that
     reset_debug_offset_if_needed();
 
     // make sure the internal fixed waffe dvar is reset
@@ -751,10 +757,26 @@ toggle_checksums()
 reset_debug_offset_if_needed()
 {
     debug_offset = parse_dvar_vec( "cg_debugInfoCornerOffset" );
+    x = debug_offset[0];
+    y = debug_offset[1];
 
-    if ( debug_offset[0] == 0 && debug_offset[1] == 0 )
+    good_y = 16;
+    is_vanilla_default = x == 0 && y == 0;
+    conflicts_with_identifier = y < 16;
+
+    // just fully reset it if its the old one
+    if ( is_vanilla_default )
     {
-        SetDvar( "cg_debugInfoCornerOffset", "0 16" );
+        non_conflicting_value = "0 " + good_y;
+        SetDvar( "cg_debugInfoCornerOffset", non_conflicting_value );
+        return;
+    }
+
+    // make sure its not able to conflict at all with the top of the game, since theres a left and right identifier on certain versions
+    if ( conflicts_with_identifier )
+    {
+        non_conflicting_value = x + " 16";
+        SetDvar( "cg_debugInfoCornerOffset", non_conflicting_value );
     }
 }
 
@@ -899,6 +921,7 @@ array( a, b, c, d, e, f, g, h, i, j, k, l, m, n )
     ########################################################################################################################
 
 */
+
 play_sound_at_pos_hk( ref, pos, ent )
 {
     // notify round start
@@ -913,39 +936,43 @@ play_sound_at_pos_hk( ref, pos, ent )
         level notify( "end_of_round" );
     }
 
-	if( IsDefined( ent ) )
-	{
-		if( IsDefined( ent.script_soundalias ) )
-		{
-			PlaySoundAtPosition( ent.script_soundalias, pos ); 
-			return;
-		}
+    // vanilla
+    if ( IsDefined( ent ) )
+    {
+        if ( IsDefined( ent.script_soundalias ) )
+        {
+            PlaySoundAtPosition( ent.script_soundalias, pos ); 
+            return;
+        }
 
-		if( IsDefined( self.script_sound ) )
-		{
-			ref = self.script_sound; 
-		}
-	}
+        if ( IsDefined( self.script_sound ) )
+        {
+            ref = self.script_sound; 
+        }
+    }
 
-	if( ref == "none" )
-	{
-		return; 
-	}
+    if ( ref == "none" )
+    {
+        return; 
+    }
 
-	if( !IsDefined( level.zombie_sounds[ref] ) )
-	{
-		AssertMsg( "Sound \"" + ref + "\" was not put to the zombie sounds list, please use add_sound( ref, alias ) at the start of your level." ); 
-		return; 
-	}
-	
-	PlaySoundAtPosition( level.zombie_sounds[ref], pos ); 
+    if ( !IsDefined( level.zombie_sounds[ref] ) )
+    {
+        AssertMsg( "Sound \"" + ref + "\" was not put to the zombie sounds list, please use add_sound( ref, alias ) at the start of your level." ); 
+        return; 
+    }
+
+    PlaySoundAtPosition( level.zombie_sounds[ref], pos ); 
 }
 
-setMusicState_hk(state)
+setMusicState_hk( state )
 {
-	if(level.musicState != state)
-		setClientSysState("musicCmd", state );
-	level.musicState = state;
+    // vanilla
+    if ( level.musicState != state )
+    {
+        setClientSysState( "musicCmd", state );
+    }
+    level.musicState = state;
 
     // notify round starts
     if ( state == "round_begin" || state == "bright_sting" )
