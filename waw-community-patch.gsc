@@ -41,6 +41,9 @@ init()
     {
         func = getFunction( "maps/_music", "setMusicState" );
         replaceFunc( func, ::setMusicState_hk );
+
+        func_2 = getFunction( "maps/_zombiemode_utility", "play_sound_2D" );
+        replaceFunc( func_2, ::play_sound_2D_hk );
     }
 
     // setup custom dvars
@@ -65,12 +68,6 @@ on_player_spawned()
 {
     level endon( "intermission" );
     self endon( "disconnect" );
-
-    // host only
-    if ( self GetEntityNumber() > 0 )
-    {
-        return;
-    }
 
     // watch for banned fps changes
     // keep the IsBot check though
@@ -180,6 +177,9 @@ init_dvars()
     // force certain pluto things on
     dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_drawIdentifier",                    "1",                    true,                   undefined );
     dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_flashScriptHashes",                 "1",                    true,                   undefined );
+
+    // FPS changes mid-game must always be visible
+    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_drawFPS",                           "1",                    true,                   undefined );
     
     // fixed waffe feature
     if ( is_map( "factory" ) )
@@ -322,36 +322,22 @@ checksums_watcher()
 {
     level endon( "intermission" );
 
-    // tracker for the checksum rounds, starting at 29
-    next_checksum_round = 29;
+    // tracker for the checksum rounds, starting at 99
+    next_checksum_round = 99;
 
     // for the rest of the game, display checksums at the start of certain rounds
     while ( true )
     {
         level waittill( "end_of_round" );
 
-        if ( level.round_number == next_checksum_round )
+        is_early = level.round_number == 29 || level.round_number == 49;
+        if ( is_early || level.round_number == next_checksum_round )
         {
-            // if its an insta we're not gonna display it just yet
-            // this is because of the insta indicator
-            next_round_health = simulate_round_health( 1 );
-            if ( GetDvar( "display_instas" ) == "1" && next_round_health <= 0 )
+            cmdexec( "flashScriptHashes" );
+            
+            if ( !is_early )
             {
-                next_checksum_round++;
-            }
-            else
-            {
-                wait RandomFloatRange( 0.05, 1.0 );
-                level thread toggle_checksums();
-
-                if ( !is_map( "factory" ) )
-                {
-                    next_checksum_round += RandomIntRange( 300, 500 );
-                }
-                else
-                {
-                    next_checksum_round += RandomIntRange( 15, 20 );
-                }
+                next_checksum_round += 50;
             }
         }
     }
@@ -411,8 +397,8 @@ watch_player_maxfps()
     {
         wait 1.5;
 
-        maxfps = self getreportedmaxfps();
-        if ( maxfps < 20 || maxfps > 250 )
+        max_fps = self getreportedmaxfps();
+        if ( max_fps < 20 || max_fps > 250 )
         {
             setcheatstate();
         }
@@ -437,7 +423,7 @@ print_watermark_messages()
     messages = [];
     
     // current version, use this to cross ref the checksum
-    patch_version = "2.4";
+    patch_version = "2.5";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
     
     // detect campaign exploit
@@ -694,7 +680,7 @@ insta_round_indicator()
             // check if current round is an insta
             if ( level.zombie_health <= 0 )
             {
-                IPrintLn( "^6This round is an insta." );
+                IPrintLnBold( "^6This round is an insta." );
             }
 
             // check the next round health
@@ -703,11 +689,11 @@ insta_round_indicator()
                 // check the round after the next
                 if ( second_round_health <= 0 )
                 {
-                    IPrintLn( "^6The next two rounds will be instas." );
+                    IPrintLnBold( "^6The next two rounds will be instas." );
                 }
                 else
                 {
-                    IPrintLn( "^6Next round will be an insta." );
+                    IPrintLnBold( "^6Next round will be an insta." );
                 }
             }
         }
@@ -746,12 +732,6 @@ toggle_backspeed()
         self SetClientDvar( "player_strafeSpeedScale", 0.8 );
         self IPrintLn( "^6Fixed Backspeed: ^1Disabled" );
     }
-}
-
-toggle_checksums()
-{
-    level endon( "intermission" );
-    cmdexec( "flashScriptHashes" );
 }
 
 reset_debug_offset_if_needed()
@@ -965,6 +945,29 @@ play_sound_at_pos_hk( ref, pos, ent )
     PlaySoundAtPosition( level.zombie_sounds[ref], pos ); 
 }
 
+play_sound_2D_hk( sound )
+{
+    // vanilla
+    func = getFunction( "maps/_zombiemode_utility", "really_play_2D" );
+
+    if ( func )
+    {
+        thread [[ func ]]( sound );
+    }
+
+    // notify round starts
+    if ( sound == "dark_sting" )
+    {
+        level notify( "start_of_round" );
+    }
+
+    // notify round end
+    if ( sound == "bright_sting" )
+    {
+        level notify( "end_of_round" );
+    }
+}
+
 setMusicState_hk( state )
 {
     // vanilla
@@ -975,7 +978,7 @@ setMusicState_hk( state )
     level.musicState = state;
 
     // notify round starts
-    if ( state == "round_begin" || state == "bright_sting" )
+    if ( state == "round_begin" )
     {
         level notify( "start_of_round" );
     }
