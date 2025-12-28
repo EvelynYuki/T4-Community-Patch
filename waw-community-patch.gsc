@@ -2,8 +2,6 @@
 #include common_scripts\utility;
 #include maps\_zombiemode_utility;
 #include maps\_hud_util;
-#include maps\_gameskill;
-#include maps\_music;
 
 /*
 
@@ -32,18 +30,30 @@ init()
     }
     
     // so we have proper round end notifiers
-    if ( is_map( "prototype" ) )
+    switch ( level.script )
     {
-        func = getFunction( "maps/_zombiemode_utility", "play_sound_at_pos" );
-        replaceFunc( func, ::play_sound_at_pos_hk );
-    }
-    else
-    {
-        func = getFunction( "maps/_music", "setMusicState" );
-        replaceFunc( func, ::setMusicState_hk );
+        case "nazi_zombie_prototype":
+            func = getFunction( "maps/_zombiemode_prototype", "round_think" );
+            replaceFunc( func, ::prototype_round_think );
+            break;
 
-        func_2 = getFunction( "maps/_zombiemode_utility", "play_sound_2D" );
-        replaceFunc( func_2, ::play_sound_2D_hk );
+        case "nazi_zombie_asylum":
+            func = getFunction( "maps/_zombiemode_asylum", "round_think" );
+            replaceFunc( func, ::asylum_round_think );
+            break;
+
+        case "nazi_zombie_sumpf":
+            func = getFunction( "maps/_zombiemode", "round_think" );
+            replaceFunc( func, ::sumpf_round_think );
+            break;
+
+        case "nazi_zombie_factory":
+            func = getFunction( "maps/_zombiemode", "round_think" );
+            replaceFunc( func, ::factory_round_think );
+            break;
+
+        default:
+            return;
     }
 
     // setup custom dvars
@@ -423,7 +433,7 @@ print_watermark_messages()
     messages = [];
     
     // current version, use this to cross ref the checksum
-    patch_version = "2.5";
+    patch_version = "2.6";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
     
     // detect campaign exploit
@@ -902,90 +912,245 @@ array( a, b, c, d, e, f, g, h, i, j, k, l, m, n )
 
 */
 
-play_sound_at_pos_hk( ref, pos, ent )
+prototype_round_think()
 {
-    // notify round start
-    if ( ref == "chalk_one_up" )
-    {
+    ai_calculate_health = getFunction( "maps/_zombiemode_prototype", "ai_calculate_health" );
+    chalk_one_up = getFunction( "maps/_zombiemode_prototype", "chalk_one_up" );
+    award_grenades_for_survivors = getFunction( "maps/_zombiemode_prototype", "award_grenades_for_survivors" );
+    round_spawning = getFunction( "maps/_zombiemode_prototype", "round_spawning" );
+    round_wait = getFunction( "maps/_zombiemode_prototype", "round_wait" );
+    spectators_respawn = getFunction( "maps/_zombiemode_prototype", "spectators_respawn" );
+    chalk_round_hint = getFunction( "maps/_zombiemode_prototype", "chalk_round_hint" );
+
+	maps\_music::setmusicstate( "WAVE_1" );
+
+	for ( ;; )
+	{
+		maxreward = 50 * level.round_number;
+		if ( maxreward > 500 )
+        {
+			maxreward = 500;
+        }
+		level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
+		level.round_timer = level.zombie_vars["zombie_round_time"];
+
+        [[ ai_calculate_health ]]();
+        maps\_zombiemode_utility::add_later_round_spawners();
+        [[ chalk_one_up ]]();
+        maps\_zombiemode_powerups::powerup_round_start();
+
+		players = get_players();
+		array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
+
+		level thread [[ award_grenades_for_survivors ]]();
+		level thread [[ round_spawning ]]();
+        
         level notify( "start_of_round" );
-    }
-
-    // notify round end
-    if ( ref == "end_of_round" )
-    {
+        
+		[[ round_wait ]](); 
+		level.first_round = false;
         level notify( "end_of_round" );
-    }
 
-    // vanilla
-    if ( IsDefined( ent ) )
-    {
-        if ( IsDefined( ent.script_soundalias ) )
-        {
-            PlaySoundAtPosition( ent.script_soundalias, pos ); 
-            return;
-        }
+		level thread [[ spectators_respawn ]]();
+		level thread [[ chalk_round_hint ]]();
 
-        if ( IsDefined( self.script_sound ) )
-        {
-            ref = self.script_sound; 
-        }
-    }
+		wait( level.zombie_vars["zombie_between_round_time"] ); 
 
-    if ( ref == "none" )
-    {
-        return; 
-    }
+		// here's the difficulty increase over time area
+		timer = level.zombie_vars["zombie_spawn_delay"];
+		if ( timer < 0.08 )
+		{
+			timer = 0.08; 
+		}	
 
-    if ( !IsDefined( level.zombie_sounds[ref] ) )
-    {
-        AssertMsg( "Sound \"" + ref + "\" was not put to the zombie sounds list, please use add_sound( ref, alias ) at the start of your level." ); 
-        return; 
-    }
+		level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
 
-    PlaySoundAtPosition( level.zombie_sounds[ref], pos ); 
+		// Increase the zombie move speed
+		level.zombie_move_speed = level.round_number * 8;
+		level.round_number++; 
+
+		level notify( "between_round_over" );
+	}
 }
 
-play_sound_2D_hk( sound )
+asylum_round_think()
 {
-    // vanilla
-    func = getFunction( "maps/_zombiemode_utility", "really_play_2D" );
+    ai_calculate_health = getFunction( "maps/_zombiemode_asylum", "ai_calculate_health" );
+    chalk_one_up = getFunction( "maps/_zombiemode_asylum", "chalk_one_up" );
+    award_grenades_for_survivors = getFunction( "maps/_zombiemode_asylum", "award_grenades_for_survivors" );
+    round_spawning = getFunction( "maps/_zombiemode_asylum", "round_spawning" );
+    round_wait = getFunction( "maps/_zombiemode_asylum", "round_wait" );
+    spectators_respawn = getFunction( "maps/_zombiemode_asylum", "spectators_respawn" );
+    chalk_round_hint = getFunction( "maps/_zombiemode_asylum", "chalk_round_hint" );
 
-    if ( func )
-    {
-        thread [[ func ]]( sound );
-    }
+	for ( ;; )
+	{
+		maxreward = 50 * level.round_number;
+		if ( maxreward > 500 )
+        {
+			maxreward = 500;
+        }
+		level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
+		level.round_timer = level.zombie_vars["zombie_round_time"]; 
 
-    // notify round starts
-    if ( sound == "dark_sting" )
-    {
+		[[ ai_calculate_health ]](); 
+		maps\_zombiemode_utility::add_later_round_spawners();
+		[[ chalk_one_up ]]();
+		maps\_zombiemode_powerups::powerup_round_start();
+
+		players = get_players();
+		array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
+
+		level thread [[ award_grenades_for_survivors ]]();
+        level thread [[ round_spawning ]]();
+        
         level notify( "start_of_round" );
-    }
-
-    // notify round end
-    if ( sound == "bright_sting" )
-    {
+        
+		[[ round_wait ]](); 
+		level.first_round = false;
         level notify( "end_of_round" );
-    }
+
+        level thread [[ spectators_respawn ]]();
+        level thread [[ chalk_round_hint ]]();
+
+        wait( level.zombie_vars["zombie_between_round_time"] ); 
+
+        // here's the difficulty increase over time area
+        if ( !flag( "dog_round" ) )
+        {
+            timer = level.zombie_vars["zombie_spawn_delay"];
+        }
+        else
+        {
+            timer = level.zombie_vars["zombie_spawn_dog_delay"];
+        }
+
+        if ( timer < 0.08 )
+        {
+            timer = 0.08; 
+        }	
+
+        // keep scaling dog and human delays, but dog delay has a second at least so they dont clump as much
+        level.zombie_vars["zombie_spawn_dog_delay"] = timer * 0.95;
+        level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
+
+        // Increase the zombie move speed
+        level.zombie_move_speed = level.round_number * 8;
+        level.round_number++; 
+
+        level notify( "between_round_over" );
+	}
 }
 
-setMusicState_hk( state )
+sumpf_round_think()
 {
-    // vanilla
-    if ( level.musicState != state )
-    {
-        setClientSysState( "musicCmd", state );
-    }
-    level.musicState = state;
+    chalk_one_up = getFunction( "maps/_zombiemode", "chalk_one_up" );
+    award_grenades_for_survivors = getFunction( "maps/_zombiemode", "award_grenades_for_survivors" );
+    round_wait = getFunction( "maps/_zombiemode", "round_wait" );
+    spectators_respawn = getFunction( "maps/_zombiemode", "spectators_respawn" );
+    chalk_round_hint = getFunction( "maps/_zombiemode", "chalk_round_hint" );
 
-    // notify round starts
-    if ( state == "round_begin" )
-    {
+    for ( ;; )
+	{
+		maxreward = 50 * level.round_number;
+		if ( maxreward > 500 )
+        {
+			maxreward = 500;
+        }
+		level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
+		level.round_timer = level.zombie_vars["zombie_round_time"]; 
+		
+		maps\_zombiemode_utility::add_later_round_spawners();
+		[[ chalk_one_up ]]();
+		maps\_zombiemode_powerups::powerup_round_start();
+
+		players = get_players();
+		array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
+
+		level thread [[ award_grenades_for_survivors ]]();
+		level.round_start_time = getTime();
+		level thread [[ level.round_spawn_func ]]();
+
         level notify( "start_of_round" );
-    }
 
-    // notify round end
-    if ( state == "round_end" )
-    {
+		[[ round_wait ]](); 
+		level.first_round = false;
         level notify( "end_of_round" );
-    }
+
+		level thread [[ spectators_respawn ]]();
+		level thread [[ chalk_round_hint ]]();
+
+		wait( level.zombie_vars["zombie_between_round_time"] ); 
+
+		// here's the difficulty increase over time area
+		timer = level.zombie_vars["zombie_spawn_delay"];
+		if ( timer < 0.08 )
+		{
+			timer = 0.08; 
+		}	
+
+		level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
+		level.zombie_move_speed = level.round_number * 8;
+		level.round_number++;
+
+		level notify( "between_round_over" );
+	}
+}
+
+factory_round_think()
+{
+    chalk_one_up = getFunction( "maps/_zombiemode", "chalk_one_up" );
+    award_grenades_for_survivors = getFunction( "maps/_zombiemode", "award_grenades_for_survivors" );
+    round_wait = getFunction( "maps/_zombiemode", "round_wait" );
+    spectators_respawn = getFunction( "maps/_zombiemode", "spectators_respawn" );
+    chalk_round_hint = getFunction( "maps/_zombiemode", "chalk_round_hint" );
+    rebuild_barrier_reward_reset = getFunction( "maps/_zombiemode_blockers_new", "rebuild_barrier_reward_reset" );
+
+	for ( ;; )
+	{
+		maxreward = 50 * level.round_number;
+		if ( maxreward > 500 )
+        {
+			maxreward = 500;
+        }
+		level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
+		level.round_timer = level.zombie_vars["zombie_round_time"]; 
+
+		maps\_zombiemode_utility::add_later_round_spawners();
+		[[ chalk_one_up ]]();
+		maps\_zombiemode_powerups::powerup_round_start();
+
+		players = get_players();
+		array_thread( players, rebuild_barrier_reward_reset );
+		level thread [[ award_grenades_for_survivors ]]();
+
+		bbPrint( "zombie_rounds: round %d player_count %d", level.round_number, players.size );
+
+		level.round_start_time = getTime();
+		level thread [[ level.round_spawn_func ]]();
+
+        level notify( "start_of_round" );
+
+		[[ round_wait ]](); 
+		level.first_round = false;
+        level notify( "end_of_round" );
+
+		level thread [[ spectators_respawn ]]();
+		level thread [[ chalk_round_hint ]]();
+
+		wait( level.zombie_vars["zombie_between_round_time"] ); 
+
+		// here's the difficulty increase over time area
+		timer = level.zombie_vars["zombie_spawn_delay"];
+		if ( timer < 0.08 )
+		{
+			timer = 0.08; 
+		}	
+
+		level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
+		level.zombie_move_speed = level.round_number * 8;
+		level.round_number++;
+
+		level notify( "between_round_over" );
+	}
 }
