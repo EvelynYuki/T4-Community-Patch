@@ -328,19 +328,24 @@ dvar_watcher( dvar_queue )
     }
 }
 
+is_early_round()
+{
+    // round 5sr, round 10sr, round 30sr, round 50sr, round 70sr
+    return level.round_number == 4 || level.round_number == 9 || level.round_number == 29 || level.round_number == 49 || level.round_number == 69;
+}
+
 checksums_watcher()
 {
     level endon( "intermission" );
 
-    // tracker for the checksum rounds, starting at 99
-    next_checksum_round = 99;
+    next_checksum_round = 99; // round 99 for 100sr games
 
     // for the rest of the game, display checksums at the start of certain rounds
     while ( true )
     {
         level waittill( "end_of_round" );
 
-        is_early = level.round_number == 29 || level.round_number == 49;
+        is_early = is_early_round();
         if ( is_early || level.round_number == next_checksum_round )
         {
             cmdexec( "flashScriptHashes" );
