@@ -2,6 +2,7 @@
 #include common_scripts\utility;
 #include maps\_zombiemode_utility;
 #include maps\_hud_util;
+#include maps\_music;
 
 /*
 
@@ -53,7 +54,7 @@ init()
             break;
 
         default:
-            return;
+            break;
     }
 
     // setup custom dvars
@@ -289,7 +290,7 @@ dvar_watcher( dvar_queue )
             current_value = GetDvar( dvar_name );
 
             // change the behavior of the waffe fix so they can't change it mid game
-            if ( dvar_name == "fixed_waffe" && level.round_number > 1 )
+            if ( dvar_name == "fixed_waffe" && IsDefined( level.round_number ) && level.round_number > 1 )
             {
                 continue;
             }
@@ -438,11 +439,9 @@ print_watermark_messages()
     messages = [];
     
     // current version, use this to cross ref the checksum
-    patch_version = "2.6";
+    patch_version = "2.7 (TEST BUILD)";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
-    
-    // detect campaign exploit
-    messages[ messages.size ] = "^6Campaign Difficulty: ^2" + get_difficulty_str();
+    messages[ messages.size ] = "^6Source: ^2gitlab.com/EvelynYuki/WAW-Community-Patch";
     messages[ messages.size ] = "backspeed_message";
 
     for ( i = 0; i < messages.size; i++ )
@@ -500,7 +499,15 @@ create_round_timer_hud()
     level.round_timer_hud         SetText( "0:00" );
 
     // start the loop for the round timer
-    level thread round_timer_think();
+    // custom maps are very different and don't always work with the new timer logic
+    if ( !is_stock_map() )
+    {
+        level thread round_timer_think_old();
+    }
+    else
+    {
+        level thread round_timer_think();
+    }
 }
 
 round_timer_think()
@@ -521,6 +528,43 @@ round_timer_think()
         level.round_timer_hud thread pause_timer( time );
     }
 }
+
+round_timer_think_old()
+{
+    level endon( "intermission" );
+    level endon( "timers_destroyed" );
+    
+    while ( true )
+    {
+        start_time = GetTime();
+
+        // wait for the round to end
+        while ( is_round_over() == false )
+        {
+            wait 0.05;
+        }
+        
+        // get the time in seconds
+        time = int( ( GetTime() - start_time ) / 1000 );
+
+        // pause the timer
+        while ( level.zombie_total < 1 )
+        {
+            if ( time < 1 )
+            {
+                wait 0.05;
+                continue;
+            }
+
+            level.round_timer_hud SetTimer( time );
+            wait 0.05;
+        }
+
+        level.round_timer_hud SetTimerUp( 0 );
+        wait 0.05;
+    }
+}
+
 
 pause_timer( time )
 {
@@ -811,21 +855,6 @@ is_map( map_name )
     return level.script == "nazi_zombie_" + map_name;
 }
 
-get_difficulty_str()
-{
-    difficulty = GetDvar( "currentDifficulty" );
-
-    switch ( difficulty )
-    {
-        case "easy":        return "Recruit";
-        case "normal":      return "Regular";
-        case "hardened":    return "Hardened";
-        case "veteran":     return "Veteran";
-    }
-
-    return "Unknown";
-}
-
 fixed_waffe_matches_internal()
 {
     return GetDvar( "g_fix_tesla_bug" ) == GetDvar( "fixed_waffe" );
@@ -886,7 +915,6 @@ validate_color( value )
     return value;
 }
 
-// nacht and verruckt do not have this apparently
 array( a, b, c, d, e, f, g, h, i, j, k, l, m, n )
 {
 	array = [];
@@ -905,6 +933,28 @@ array( a, b, c, d, e, f, g, h, i, j, k, l, m, n )
 	if ( IsDefined( m ) ) array[12] = m; else return array;
 	if ( IsDefined( n ) ) array[13] = n;
 	return array;
+}
+
+is_round_over()
+{
+    if ( GetAiSpeciesArray( "axis", "all" ).size > 0 )
+    {
+        return false;
+    }
+
+    if ( level.zombie_total > 0 )
+    {
+        return false;
+    }
+
+    return true;
+}
+
+get_plutonium_version()
+{
+    short_ver = GetDvar( "shortversion" );
+    parsed = getSubStr( short_ver, 1 );
+    return int( parsed );
 }
 
 /*
