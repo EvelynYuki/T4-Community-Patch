@@ -30,35 +30,39 @@ init()
         return;
     }
     
-    // so we have proper round end notifiers
+    // patch does not need to run on strat tester
     fs_game = GetDvar( "fs_game" );
-    if ( IsDefined( fs_game ) && !IsSubStr( fs_game, "mods/^5Strat Tester" ) )
+    is_strat_tester = IsSubStr( fs_game, "Strat Tester" );
+    if ( is_strat_tester )
     {
-        switch ( level.script )
-        {
-            case "nazi_zombie_prototype":
-                func = getFunction( "maps/_zombiemode_prototype", "round_think" );
-                replaceFunc( func, ::prototype_round_think );
-                break;
+        return;
+    }
 
-            case "nazi_zombie_asylum":
-                func = getFunction( "maps/_zombiemode_asylum", "round_think" );
-                replaceFunc( func, ::asylum_round_think );
-                break;
+    // so we have proper round end notifiers
+    switch ( level.script )
+    {
+        case "nazi_zombie_prototype":
+            func = getFunction( "maps/_zombiemode_prototype", "round_think" );
+            replaceFunc( func, ::prototype_round_think );
+            break;
 
-            case "nazi_zombie_sumpf":
-                func = getFunction( "maps/_zombiemode", "round_think" );
-                replaceFunc( func, ::sumpf_round_think );
-                break;
+        case "nazi_zombie_asylum":
+            func = getFunction( "maps/_zombiemode_asylum", "round_think" );
+            replaceFunc( func, ::asylum_round_think );
+            break;
 
-            case "nazi_zombie_factory":
-                func = getFunction( "maps/_zombiemode", "round_think" );
-                replaceFunc( func, ::factory_round_think );
-                break;
+        case "nazi_zombie_sumpf":
+            func = getFunction( "maps/_zombiemode", "round_think" );
+            replaceFunc( func, ::sumpf_round_think );
+            break;
 
-            default:
-                break;
-        }
+        case "nazi_zombie_factory":
+            func = getFunction( "maps/_zombiemode", "round_think" );
+            replaceFunc( func, ::factory_round_think );
+            break;
+
+        default:
+            break;
     }
 
     // setup custom dvars
@@ -127,15 +131,10 @@ init_dvars()
     level endon( "intermission" );
 
     // automatically flash at the start of each game
-    SetDvar( "cg_flashScriptHashes", "1" );
-    SetDvar( "cg_drawChecksums", "0" );
+    set_anticheat_dvars();
 
     // create custom fixed waffe dvar
     init_dvar( "fixed_waffe", "0" );
-
-    // some people like to make their cg_draw* dvars conflict
-    // with the identifier, so we'll need to fix that
-    reset_debug_offset_if_needed();
 
     // make sure the internal fixed waffe dvar is reset
     if ( !fixed_waffe_matches_internal() )
@@ -160,87 +159,29 @@ init_dvars()
     // game timer commands
     init_dvar( "game_timer_x",                                    5 );
     init_dvar( "game_timer_y",                                   25 );
-    init_dvar( "game_timer_font_scale",                         8.0 );
     init_dvar( "game_timer_r",                                  255 );
     init_dvar( "game_timer_g",                                  255 );
     init_dvar( "game_timer_b",                                  255 );
+    init_dvar( "game_timer_font",                         "default" );
+    init_dvar( "game_timer_font_scale",                         8.0 );
     init_dvar( "game_timer_vertical_anchor",                  "top" );
     init_dvar( "game_timer_horizontal_anchor",               "left" );
-    init_dvar( "game_timer_font",                         "default" );
 
     // round timer commands
     init_dvar( "round_timer_x",                                   5 );
     init_dvar( "round_timer_y",                                  40 );
-    init_dvar( "round_timer_font_scale",                        8.0 );
     init_dvar( "round_timer_r",                                 255 );
     init_dvar( "round_timer_g",                                 255 );
     init_dvar( "round_timer_b",                                 255 );
+    init_dvar( "round_timer_font",                        "default" );
+    init_dvar( "round_timer_font_scale",                        8.0 );
     init_dvar( "round_timer_vertical_anchor",                 "top" );
     init_dvar( "round_timer_horizontal_anchor",              "left" );
-    init_dvar( "round_timer_font",                        "default" );
 
     init_dvar( "disable_timers", 0 );
 
-    // dvar_name, expected_value, reset_value, change_func
-    dvar_queue = [];
-
-    // force certain pluto things off
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "g_disable_zombie_grab",                "0",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_resets",                         "0",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_health_sets_max",                "0",                    true,                   undefined );
-
-    // force certain pluto things on
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_drawIdentifier",                    "1",                    true,                   undefined );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_flashScriptHashes",                 "1",                    true,                   undefined );
-
-    // FPS changes mid-game must always be visible
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "cg_drawFPS",                           "1",                    true,                   undefined );
-    
-    // fixed waffe feature
-    if ( is_map( "factory" ) )
-    {
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_waffe",                      "0",                    false,                  ::fixed_waffe_changed );
-    }
-    else
-    {
-        // force off fixed waffe on other maps, its not needed
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "g_fix_tesla_bug",                  "0",                    true,                   undefined );
-        dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_waffe",                      "0",                    true,                   undefined );
-    }
-
-    // quick dvar for toggling backspeed
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "fixed_backspeed",                      "1",                    false,                  ::set_backspeed );
-
-    // dvar that people can use to remove hud to save vars later on in a game
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "disable_timers",                       "0",                    false,                  ::disable_timers );
-    
-    // game timer watchers
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_x",                         "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_y",                         "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_horizontal_anchor",         "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_vertical_anchor",           "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_font_scale",                "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_font",                      "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_r",                         "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_g",                         "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "game_timer_b",                         "",                     false,                  ::update_timers );
-    
-    // round timer watchers
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_x",                        "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_y",                        "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_horizontal_anchor",        "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_vertical_anchor",          "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_font_scale",               "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_font",                     "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_r",                        "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_g",                        "",                     false,                  ::update_timers );
-    dvar_queue[ dvar_queue.size ] = watch_dvar( "round_timer_b",                        "",                     false,                  ::update_timers );
-
     // look for specific dvar changes
-    level thread dvar_watcher( dvar_queue );
-
-    // delete the array
-    dvar_queue = undefined;
+    level thread dvar_watcher();
 }
 
 init_hud()
@@ -275,68 +216,111 @@ init_hud()
 
 */
 
-dvar_watcher( dvar_queue )
+set_anticheat_dvars()
 {
-    level endon( "intermission" );
-    
-    prev_values = [];
+    SetDvar( "cg_drawIdentifier", "1" );
+    SetDvar( "cg_flashScriptHashes", "1" );
+    SetDvar( "cg_drawFPS", "1" );
 
-    while ( true )
-    {
-        for ( i = 0; i < dvar_queue.size; i++ )
-        {
-            dvar_data = dvar_queue[i];
-            dvar_name = dvar_data.dvar_name;
-            expected_value = dvar_data.expected_value;
-            reset_value = dvar_data.reset_value;
-            change_func = dvar_data.change_func;
+    // watch this one to make sure they're not changing it to hide the identifier
+    enableDvarChangedNotify( "cg_debugInfoCornerOffset" );
 
-            current_value = GetDvar( dvar_name );
-
-            // change the behavior of the waffe fix so they can't change it mid game
-            if ( dvar_name == "fixed_waffe" && IsDefined( level.round_number ) && level.round_number > 1 )
-            {
-                continue;
-            }
-
-            // reset the value if needed
-            if ( current_value != expected_value && reset_value == true )
-            {
-                SetDvar( dvar_name, expected_value );
-                continue;
-            }
-
-            // check if this is the first time seeing this dvar
-            if ( !IsDefined( prev_values[ dvar_name ] ) )
-            {
-                prev_values[ dvar_name ] = current_value;
-                continue;
-            }
-
-            // if the value hasnt changed, do nothing
-            if ( prev_values[ dvar_name ] == current_value )
-            {
-                continue;
-            }
-
-            // update prev value
-            prev_values[ dvar_name ] = current_value;
-
-            // call the change function once on actual value change
-            if ( IsDefined( change_func ) )
-            {
-                [[ change_func ]]();
-            }
-        }
-
-        wait 0.05;
-    }
+    // some people like to make their cg_draw* dvars conflict
+    // with the identifier, so we'll need to fix that
+    reset_debug_offset_if_needed();
 }
 
-is_early_round()
+get_watched_dvar_data( dvar_name )
 {
-    // round 5sr, round 10sr, round 30sr, round 50sr, round 70sr
-    return level.round_number == 4 || level.round_number == 9 || level.round_number == 29 || level.round_number == 49 || level.round_number == 69;
+    // dvar_name, expected_value, reset_value, change_func
+    dvar_data = [];
+    
+    // fixed waffe feature
+    if ( is_map( "factory" ) )
+    {
+        dvar_data[ dvar_data.size ] = watch_dvar( "fixed_waffe",                      ::fixed_waffe_changed );
+    }
+    else
+    {
+        // force off fixed waffe on other maps, its not needed
+        dvar_data[ dvar_data.size ] = watch_dvar( "g_fix_tesla_bug",                  undefined );
+        dvar_data[ dvar_data.size ] = watch_dvar( "fixed_waffe",                      undefined );
+    }
+
+    dvar_data[ dvar_data.size ] = watch_dvar( "cg_debugInfoCornerOffset",             ::reset_debug_offset_if_needed );
+
+    // quick dvar for toggling backspeed
+    dvar_data[ dvar_data.size ] = watch_dvar( "fixed_backspeed",                      ::set_backspeed );
+
+    // dvar that people can use to remove hud to save vars later on in a game
+    dvar_data[ dvar_data.size ] = watch_dvar( "disable_timers",                       ::disable_timers );
+    
+    // game timer watchers
+    dvar_data[ dvar_data.size ] = watch_dvar( "game_timer_x",                         ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "game_timer_y",                         ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "game_timer_r",                         ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "game_timer_g",                         ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "game_timer_b",                         ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "game_timer_font",                      ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "game_timer_font_scale",                ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "game_timer_vertical_anchor",           ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "game_timer_horizontal_anchor",         ::update_timers );
+
+    // round timer watchers
+    dvar_data[ dvar_data.size ] = watch_dvar( "round_timer_x",                        ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "round_timer_y",                        ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "round_timer_r",                        ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "round_timer_g",                        ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "round_timer_b",                        ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "round_timer_font",                     ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "round_timer_font_scale",               ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "round_timer_vertical_anchor",          ::update_timers );
+    dvar_data[ dvar_data.size ] = watch_dvar( "round_timer_horizontal_anchor",        ::update_timers );
+
+    for ( i = 0; i < dvar_data.size; i++ )
+    {
+        data = dvar_data[i];
+
+        if ( ToLower( data.dvar_name ) == ToLower( dvar_name ) )
+        {
+            return data;
+        }
+    }
+
+    return undefined;
+}
+
+dvar_watcher()
+{
+    level endon( "intermission" );
+
+    for ( ;; )
+    {
+        level waittill( "dvar_changed", dvar_name, new_value, old_value, being_registered, was_latched );
+        //printf( "Dvar changed: " + dvar_name + " New Value: " + new_value + " Old Value: " + old_value );
+
+        dvar_data = get_watched_dvar_data( dvar_name );
+        if ( !IsDefined( dvar_data ) )
+        {
+            //printf( "No watcher for this dvar: " + dvar_name );
+            continue;
+        }
+
+        // change the behavior of the waffe fix so they can't change it mid game
+        if ( dvar_name == "fixed_waffe" && IsDefined( level.round_number ) && level.round_number > 1 )
+        {
+            continue;
+        }
+
+        change_func = dvar_data.change_func;
+
+        // call the change function once
+        if ( IsDefined( change_func ) )
+        {
+            //printf( "Calling change function for dvar: " + dvar_name );
+            [[ change_func ]]();
+        }
+    }
 }
 
 checksums_watcher()
@@ -372,13 +356,16 @@ fixed_waffe_watcher()
     while ( true )
     {
         level waittill( "end_of_round" );
-
-        destroy_fixed_waffe_hud();
-        self IPrintLn( "^6Fixed Waffe: ^1Locked" );
-        level thread fixed_waffe_locker();
-
+        lock_fixed_waffe();
         break;
     }
+}
+
+lock_fixed_waffe()
+{
+    destroy_fixed_waffe_hud();
+    self IPrintLn( "^6Fixed Waffe: ^1Locked" );
+    level thread fixed_waffe_locker();
 }
 
 fixed_waffe_locker()
@@ -406,7 +393,7 @@ fixed_waffe_locker()
     }
 }
 
-// credit: pluto t5
+// taken from pluto t5 scripts
 // - less than 20 fps will start to affect the reset time
 // - over 250 has a lot of weird movement changes
 watch_player_maxfps()
@@ -445,8 +432,13 @@ print_watermark_messages()
     // current version, use this to cross ref the checksum
     patch_version = "2.8";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
-    messages[ messages.size ] = "^6Source: ^2gitlab.com/EvelynYuki/WAW-Community-Patch";
     messages[ messages.size ] = "backspeed_message";
+
+    // notify users to update Plutonium, new "dvar_changed" notify is necessary
+    if ( get_plutonium_version() < 5278 )
+    {
+        create_outdated_hud();
+    }
 
     for ( i = 0; i < messages.size; i++ )
     {
@@ -471,6 +463,39 @@ print_watermark_messages()
     wait 4.5;
     level.game_timer_hud.alpha = 1;
     level.round_timer_hud.alpha = 1;
+}
+
+create_outdated_hud()
+{
+    level endon( "intermission" );
+
+    // prevent any duplicates
+    if ( IsDefined( level.outdated_hud ) )
+    {
+        return;
+    }
+
+    level.outdated_hud =             create_simple_hud();
+    level.outdated_hud.y =           50;
+    level.outdated_hud.alignX =      "center";
+    level.outdated_hud.alignY =      "top";
+    level.outdated_hud.horzAlign =   "center";
+    level.outdated_hud.vertAlign =   "top";
+    level.outdated_hud.label =       "^1Your version of Plutonium is outdated.";
+    level.outdated_hud.fontScale =   8;
+    level.outdated_hud.font =        "default";
+    level.outdated_hud.foreground =  true;
+
+    level.outdated_hud_2 =             create_simple_hud();
+    level.outdated_hud_2.y =           75;
+    level.outdated_hud_2.alignX =      "center";
+    level.outdated_hud_2.alignY =      "top";
+    level.outdated_hud_2.horzAlign =   "center";
+    level.outdated_hud_2.vertAlign =   "top";
+    level.outdated_hud_2.label =       "^1Please update to the latest version to continue using the WAW Community Patch.";
+    level.outdated_hud_2.fontScale =   8;
+    level.outdated_hud_2.font =        "default";
+    level.outdated_hud_2.foreground =  true;
 }
 
 create_game_timer_hud()
@@ -565,21 +590,6 @@ round_timer_think_old()
         }
 
         level.round_timer_hud SetTimerUp( 0 );
-        wait 0.05;
-    }
-}
-
-
-pause_timer( time )
-{
-    level endon( "intermission" );
-    level endon( "timers_destroyed" );
-    level endon( "start_of_round" );
-
-    // pause the timer
-    while ( true )
-    {
-        self SetTimer( time );
         wait 0.05;
     }
 }
@@ -892,14 +902,14 @@ init_dvar( name, value )
     {
         SetDvar( name, value );
     }
+
+    enableDvarChangedNotify( name );
 }
 
-watch_dvar( dvar_name, expected_value, reset_value, change_func )
+watch_dvar( dvar_name, change_func )
 {
     data =                  SpawnStruct();
     data.dvar_name =        dvar_name;
-    data.expected_value =   expected_value;
-    data.reset_value =      reset_value;
     data.change_func =      change_func;
     return data;
 }
@@ -952,6 +962,25 @@ is_round_over()
     }
 
     return true;
+}
+
+pause_timer( time )
+{
+    level endon( "intermission" );
+    level endon( "timers_destroyed" );
+    level endon( "start_of_round" );
+
+    while ( true )
+    {
+        self SetTimer( time );
+        wait 0.05;
+    }
+}
+
+is_early_round()
+{
+    // round 5sr, round 10sr, round 30sr, round 50sr, round 70sr
+    return level.round_number == 4 || level.round_number == 9 || level.round_number == 29 || level.round_number == 49 || level.round_number == 69;
 }
 
 get_plutonium_version()
