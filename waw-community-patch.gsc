@@ -31,30 +31,34 @@ init()
     }
     
     // so we have proper round end notifiers
-    switch ( level.script )
+    fs_game = GetDvar( "fs_game" );
+    if ( IsDefined( fs_game ) && !IsSubStr( fs_game, "mods/^5Strat Tester" ) )
     {
-        case "nazi_zombie_prototype":
-            func = getFunction( "maps/_zombiemode_prototype", "round_think" );
-            replaceFunc( func, ::prototype_round_think );
-            break;
+        switch ( level.script )
+        {
+            case "nazi_zombie_prototype":
+                func = getFunction( "maps/_zombiemode_prototype", "round_think" );
+                replaceFunc( func, ::prototype_round_think );
+                break;
 
-        case "nazi_zombie_asylum":
-            func = getFunction( "maps/_zombiemode_asylum", "round_think" );
-            replaceFunc( func, ::asylum_round_think );
-            break;
+            case "nazi_zombie_asylum":
+                func = getFunction( "maps/_zombiemode_asylum", "round_think" );
+                replaceFunc( func, ::asylum_round_think );
+                break;
 
-        case "nazi_zombie_sumpf":
-            func = getFunction( "maps/_zombiemode", "round_think" );
-            replaceFunc( func, ::sumpf_round_think );
-            break;
+            case "nazi_zombie_sumpf":
+                func = getFunction( "maps/_zombiemode", "round_think" );
+                replaceFunc( func, ::sumpf_round_think );
+                break;
 
-        case "nazi_zombie_factory":
-            func = getFunction( "maps/_zombiemode", "round_think" );
-            replaceFunc( func, ::factory_round_think );
-            break;
+            case "nazi_zombie_factory":
+                func = getFunction( "maps/_zombiemode", "round_think" );
+                replaceFunc( func, ::factory_round_think );
+                break;
 
-        default:
-            break;
+            default:
+                break;
+        }
     }
 
     // setup custom dvars
@@ -439,7 +443,7 @@ print_watermark_messages()
     messages = [];
     
     // current version, use this to cross ref the checksum
-    patch_version = "2.7 (TEST BUILD)";
+    patch_version = "2.8";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
     messages[ messages.size ] = "^6Source: ^2gitlab.com/EvelynYuki/WAW-Community-Patch";
     messages[ messages.size ] = "backspeed_message";
