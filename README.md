@@ -1,10 +1,10 @@
-# [DOWNLOAD HERE](https://gitlab.com/-/project/69300023/uploads/979122516c4d8d6a69b8c5b7167cdf71/waw-community-patch.gsc)
+# [DOWNLOAD HERE](https://gitlab.com/-/project/69300023/uploads/3ea0298c3d2a9327a13b219a1f1a19b5/waw-community-patch.gsc)
 
 # WAW-Community-Patch
 The community patch for playing World at War Zombies competitively. This patch is mandatory for Top 10 runs.
 
 # Installing
-1. Download the patch from [this link](https://gitlab.com/-/project/69300023/uploads/979122516c4d8d6a69b8c5b7167cdf71/waw-community-patch.gsc) or from the blue text above, DO NOT download from anywhere else.
+1. Download the patch from [this link](https://gitlab.com/-/project/69300023/uploads/3ea0298c3d2a9327a13b219a1f1a19b5/waw-community-patch.gsc) or from the blue text above, DO NOT download from anywhere else.
 2. Place the patch in `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
 
 > [!TIP]
@@ -13,7 +13,10 @@ The community patch for playing World at War Zombies competitively. This patch i
 > [!CAUTION]
 > If you have any other patches in this folder that are not from the Plutonium client, remove them.
 > 
-> If you are not sure about what is custom or not, simply delete the `raw` folder and re-open the Plutonium launcher, it will automatically re-download the necessary files. You will have to re-install the community patch after this.
+> If you are not sure about what is custom or not, simply delete the `raw` folder and re-open `Plutonium.exe`, it will automatically re-download the necessary files. You will have to re-install the community patch after this.
+
+> [!CAUTION]
+> If the patch gives you an outdated warning message, simply re-open `Plutonium.exe` and it will update for you, this is how you should be opening the client every time.
 
 # Features
 
@@ -114,6 +117,7 @@ Every file loaded into a game of World at War has a unique CRC32 checksum, if a 
 
 |         File Name         | Version |    CRC32     |
 | :-----------------------: | :-----: | :----------: |
+| `waw-community-patch.gsc` |   2.8   | `0xCE09B2AF` |
 | `waw-community-patch.gsc` |   2.7   | `0x9130B27D` |
 | `waw-community-patch.gsc` |   2.6   | `0xE42169CA` |
 | `waw-community-patch.gsc` |   2.5   | `0x0CBB961E` |
