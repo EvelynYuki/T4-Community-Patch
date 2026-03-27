@@ -558,6 +558,8 @@ round_timer_think()
     }
 }
 
+// waw custom maps tend to be scripted very poorly,
+// and hooking round_think on them might break the logic
 round_timer_think_old()
 {
     level endon( "intermission" );
