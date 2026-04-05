@@ -65,11 +65,29 @@ init()
             break;
     }
 
+    // some custom maps enable the sv_cheats dvar or trigger the * somehow,
+    // this makes it impossible to verify on plutonium otherwise
+    custom_level_init = get_custom_level_init();
+    if ( IsDefined( custom_level_init ) )
+    {
+        [[ custom_level_init ]]();
+    }
+
     // setup custom dvars
     thread init_dvars();
 
     // wait til players have spawned
     level thread on_connect();
+}
+
+get_custom_level_init()
+{
+    if ( is_map( "lockdown" ) )
+    {
+        return ::lockdown_custom_init;
+    }
+
+    return undefined;
 }
 
 on_connect()
@@ -955,6 +973,10 @@ array( a, b, c, d, e, f, g, h, i, j, k, l, m, n )
 	return array;
 }
 
+noop()
+{
+}
+
 /*
 
     ########################################################################################################################
@@ -1212,9 +1234,17 @@ factory_round_think()
 
     ########################################################################################################################
 
-                                                MODIFIED CUSTOM MAP FUNCTIONS
+                                                    MODIFIED CUSTOM FUNCTIONS
 
     ########################################################################################################################
 
 */
 
+lockdown_custom_init()
+{
+    allow_cheats = getFunction( "maps/nazi_zombie_lockdown", "allow_cheats" );
+    if ( IsDefined( allow_cheats ) )
+    {
+        replaceFunc( allow_cheats, ::noop );
+    }
+}
