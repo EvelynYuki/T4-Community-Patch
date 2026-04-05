@@ -38,35 +38,7 @@ init()
         return;
     }
 
-    // so we have proper round end notifiers
-    switch ( level.script )
-    {
-        case "nazi_zombie_prototype":
-            func = getFunction( "maps/_zombiemode_prototype", "round_think" );
-            replaceFunc( func, ::prototype_round_think );
-            break;
-
-        case "nazi_zombie_asylum":
-            func = getFunction( "maps/_zombiemode_asylum", "round_think" );
-            replaceFunc( func, ::asylum_round_think );
-            break;
-
-        case "nazi_zombie_sumpf":
-            func = getFunction( "maps/_zombiemode", "round_think" );
-            replaceFunc( func, ::sumpf_round_think );
-            break;
-
-        case "nazi_zombie_factory":
-            func = getFunction( "maps/_zombiemode", "round_think" );
-            replaceFunc( func, ::factory_round_think );
-            break;
-
-        default:
-            break;
-    }
-
-    // some custom maps enable the sv_cheats dvar or trigger the * somehow,
-    // this makes it impossible to verify on plutonium otherwise
+    // certain maps need specific functions replaced
     custom_level_init = get_custom_level_init();
     if ( IsDefined( custom_level_init ) )
     {
@@ -82,12 +54,28 @@ init()
 
 get_custom_level_init()
 {
-    if ( is_map( "lockdown" ) )
+    switch ( level.script )
     {
-        return ::lockdown_custom_init;
-    }
+        // stock
+        case "nazi_zombie_prototype":
+            return ::prototype_custom_init;
 
-    return undefined;
+        case "nazi_zombie_asylum":
+            return ::asylum_custom_init;
+
+        case "nazi_zombie_sumpf":
+            return ::sumpf_custom_init;
+
+        case "nazi_zombie_factory":
+            return ::factory_custom_init;
+
+        // customs
+        case "nazi_zombie_lockdown":
+            return ::lockdown_custom_init;
+
+        default:
+            return undefined;
+    }
 }
 
 on_connect()
@@ -986,6 +974,30 @@ noop()
     ########################################################################################################################
 
 */
+
+prototype_custom_init()
+{
+    func = getFunction( "maps/_zombiemode_prototype", "round_think" );
+    replaceFunc( func, ::prototype_round_think );
+}
+
+asylum_custom_init()
+{
+    func = getFunction( "maps/_zombiemode_asylum", "round_think" );
+    replaceFunc( func, ::asylum_round_think );
+}
+
+sumpf_custom_init()
+{
+    func = getFunction( "maps/_zombiemode", "round_think" );
+    replaceFunc( func, ::sumpf_round_think );
+}
+
+factory_custom_init()
+{
+    func = getFunction( "maps/_zombiemode", "round_think" );
+    replaceFunc( func, ::factory_round_think );
+}
 
 prototype_round_think()
 {
