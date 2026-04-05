@@ -108,10 +108,11 @@ on_player_spawned()
         level thread checksums_watcher();
     }
 
-    // destroy the fixed waffe hud at the end of round 1
-    // also lock the value down
+    // fixed waffe is only on der riese at the moment
+    // maybe expand to other maps?
     if ( is_map( "factory" ) )
     {
+        flag_init( "fixed_waffe_set" );
         self thread fixed_waffe_watcher();
     }
 }
@@ -206,16 +207,6 @@ init_hud()
     }
 }
 
-/*
-
-    ########################################################################################################################
-
-                                                        WATCHER FUNCTIONS
-
-    ########################################################################################################################
-
-*/
-
 set_anticheat_dvars()
 {
     SetDvar( "cg_drawIdentifier", "1" );
@@ -229,6 +220,16 @@ set_anticheat_dvars()
     // with the identifier, so we'll need to fix that
     reset_debug_offset_if_needed();
 }
+
+/*
+
+    ########################################################################################################################
+
+                                                        WATCHER FUNCTIONS
+
+    ########################################################################################################################
+
+*/
 
 get_watched_dvar_data( dvar_name )
 {
@@ -349,7 +350,6 @@ checksums_watcher()
 
 fixed_waffe_watcher()
 {
-    level endon( "intermission" );
     self endon( "disconnect" );
 
     // lock fixed waffe value at the end of round 1
@@ -363,34 +363,9 @@ fixed_waffe_watcher()
 
 lock_fixed_waffe()
 {
+    flag_set( "fixed_waffe_set" );
     destroy_fixed_waffe_hud();
     self IPrintLn( "^6Fixed Waffe: ^1Locked" );
-    level thread fixed_waffe_locker();
-}
-
-fixed_waffe_locker()
-{
-    level endon( "intermission" );
-
-    locked_value = GetDvar( "fixed_waffe" );
-
-    // if they set it to some other random garbage, default to 0
-    if ( !validate_fixed_waffe() )
-    {
-        locked_value = "0";
-    }
-
-    // ensure this value never changes
-    while ( true )
-    {
-        if ( GetDvar( "g_fix_tesla_bug" ) != locked_value )
-        {
-            SetDvar( "fixed_waffe",                locked_value );
-            SetDvar( "g_fix_tesla_bug",            locked_value );
-        }
-
-        wait 0.05;
-    }
 }
 
 // taken from pluto t5 scripts
@@ -424,13 +399,12 @@ watch_player_maxfps()
 
 print_watermark_messages()
 {
-    level endon( "intermission" );
     self endon( "disconnect" );
     
     messages = [];
     
     // current version, use this to cross ref the checksum
-    patch_version = "2.8";
+    patch_version = "2.9 (DEBUG)";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
     messages[ messages.size ] = "backspeed_message";
 
@@ -531,7 +505,7 @@ create_round_timer_hud()
     // custom maps are very different and don't always work with the new timer logic
     if ( !is_stock_map() )
     {
-        level thread round_timer_think_old();
+        level thread legacy_round_timer_think();
     }
     else
     {
@@ -558,9 +532,7 @@ round_timer_think()
     }
 }
 
-// waw custom maps tend to be scripted very poorly,
-// and hooking round_think on them might break the logic
-round_timer_think_old()
+legacy_round_timer_think()
 {
     level endon( "intermission" );
     level endon( "timers_destroyed" );
@@ -683,21 +655,18 @@ fixed_waffe_changed()
 {
     level endon( "intermission" );
 
-    if ( level.round_number > 1 )
+    if ( flag( "fixed_waffe_set" ) )
     {
         return;
     }
 
-    // get the current value
     value = GetDvar( "fixed_waffe" );
 
-    // validate the custom dvar value
     if ( !validate_fixed_waffe() )
     {
         value = "0";
     }
 
-    // set pluto's dvar
     SetDvar( "g_fix_tesla_bug", value );
 
     // prevent duplicate hud elements from appearing
@@ -709,7 +678,6 @@ fixed_waffe_changed()
         return;
     }
 
-    // create the hud and put that on the top of the screen
     create_fixed_waffe_hud();
 }
 
@@ -724,11 +692,6 @@ destroy_fixed_waffe_hud()
     }
 }
 
-// this function handles the insta round indicator
-// it will display the following information:
-// - if the current round is an insta
-// - if the next round is an insta
-// - if both the next round and the round after are instas
 insta_round_indicator()
 {
     level endon( "intermission" );
@@ -835,6 +798,19 @@ reset_debug_offset_if_needed()
     }
 }
 
+pause_timer( time )
+{
+    level endon( "intermission" );
+    level endon( "timers_destroyed" );
+    level endon( "start_of_round" );
+
+    while ( true )
+    {
+        self SetTimer( time );
+        wait 0.05;
+    }
+}
+
 /*
 
     ########################################################################################################################
@@ -844,22 +820,6 @@ reset_debug_offset_if_needed()
     ########################################################################################################################
 
 */
-
-parse_dvar_vec( dvar_name )
-{
-    str_value = string( GetDvar( dvar_name ) );
-    tokens = StrTok( str_value, " " );
-
-    if ( !IsDefined( tokens ) || tokens.size < 2 )
-    {
-        return array( 0, 0 );
-    }
-
-    x = int( tokens[0] );
-    y = int( tokens[1] );
-
-    return array( x, y );
-}
 
 is_stock_map()
 {
@@ -885,6 +845,34 @@ validate_fixed_waffe()
 is_fixed_waffe_enabled()
 {
     return GetDvar( "g_fix_tesla_bug" ) == "1" || GetDvar( "fixed_waffe" ) == "1";
+}
+
+is_round_over()
+{
+    if ( GetAiSpeciesArray( "axis", "all" ).size > 0 )
+    {
+        return false;
+    }
+
+    if ( level.zombie_total > 0 )
+    {
+        return false;
+    }
+
+    return true;
+}
+
+is_early_round()
+{
+    // round 5sr, round 10sr, round 30sr, round 50sr, round 70sr
+    return level.round_number == 4 || level.round_number == 9 || level.round_number == 29 || level.round_number == 49 || level.round_number == 69;
+}
+
+get_plutonium_version()
+{
+    short_ver = GetDvar( "shortversion" );
+    parsed = getSubStr( short_ver, 1 );
+    return int( parsed );
 }
 
 simulate_round_health( rounds )
@@ -914,6 +902,22 @@ watch_dvar( dvar_name, change_func )
     data.dvar_name =        dvar_name;
     data.change_func =      change_func;
     return data;
+}
+
+parse_dvar_vec( dvar_name )
+{
+    str_value = string( GetDvar( dvar_name ) );
+    tokens = StrTok( str_value, " " );
+
+    if ( !IsDefined( tokens ) || tokens.size < 2 )
+    {
+        return array( 0, 0 );
+    }
+
+    x = int( tokens[0] );
+    y = int( tokens[1] );
+
+    return array( x, y );
 }
 
 validate_color( value )
@@ -949,47 +953,6 @@ array( a, b, c, d, e, f, g, h, i, j, k, l, m, n )
 	if ( IsDefined( m ) ) array[12] = m; else return array;
 	if ( IsDefined( n ) ) array[13] = n;
 	return array;
-}
-
-is_round_over()
-{
-    if ( GetAiSpeciesArray( "axis", "all" ).size > 0 )
-    {
-        return false;
-    }
-
-    if ( level.zombie_total > 0 )
-    {
-        return false;
-    }
-
-    return true;
-}
-
-pause_timer( time )
-{
-    level endon( "intermission" );
-    level endon( "timers_destroyed" );
-    level endon( "start_of_round" );
-
-    while ( true )
-    {
-        self SetTimer( time );
-        wait 0.05;
-    }
-}
-
-is_early_round()
-{
-    // round 5sr, round 10sr, round 30sr, round 50sr, round 70sr
-    return level.round_number == 4 || level.round_number == 9 || level.round_number == 29 || level.round_number == 49 || level.round_number == 69;
-}
-
-get_plutonium_version()
-{
-    short_ver = GetDvar( "shortversion" );
-    parsed = getSubStr( short_ver, 1 );
-    return int( parsed );
 }
 
 /*
@@ -1244,3 +1207,14 @@ factory_round_think()
 		level notify( "between_round_over" );
 	}
 }
+
+/*
+
+    ########################################################################################################################
+
+                                                MODIFIED CUSTOM MAP FUNCTIONS
+
+    ########################################################################################################################
+
+*/
+
