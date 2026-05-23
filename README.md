@@ -5,7 +5,8 @@ The community patch for playing World at War Zombies competitively. This patch i
 
 # Installing
 1. Download the patch from [this link](https://gitlab.com/-/project/69300023/uploads/3ea0298c3d2a9327a13b219a1f1a19b5/waw-community-patch.gsc) or from the blue text above, DO NOT download from anywhere else.
-2. Place the patch in `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp\`
+2. Navigate to `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp`
+3. Create a folder called `zom` and place the patch in that newly created folder.
 
 > [!TIP]
 > This is a Plutonium only patch, it will not work on Steam.
