@@ -1,8 +1,5 @@
 #include maps\_utility; 
 #include common_scripts\utility;
-#include maps\_zombiemode_utility;
-#include maps\_hud_util;
-#include maps\_music;
 
 /*
 
@@ -38,11 +35,11 @@ init()
         return;
     }
 
-    // certain maps need specific functions replaced
-    custom_level_init = get_custom_level_init();
-    if ( IsDefined( custom_level_init ) )
+    // replace certain functions per map
+    level_init = get_level_init();
+    if ( IsDefined( level_init ) )
     {
-        [[ custom_level_init ]]();
+        [[ level_init ]]();
     }
 
     // setup custom dvars
@@ -52,26 +49,26 @@ init()
     level thread on_connect();
 }
 
-get_custom_level_init()
+get_level_init()
 {
     switch ( level.script )
     {
         // stock
         case "nazi_zombie_prototype":
-            return ::prototype_custom_init;
+            return ::prototype_init;
 
         case "nazi_zombie_asylum":
-            return ::asylum_custom_init;
+            return ::asylum_init;
 
         case "nazi_zombie_sumpf":
-            return ::sumpf_custom_init;
+            return ::sumpf_init;
 
         case "nazi_zombie_factory":
-            return ::factory_custom_init;
+            return ::factory_init;
 
         // customs
         case "nazi_zombie_lockdown":
-            return ::lockdown_custom_init;
+            return ::lockdown_init;
 
         default:
             return undefined;
@@ -455,27 +452,27 @@ create_outdated_hud()
         return;
     }
 
-    level.outdated_hud =             create_simple_hud();
-    level.outdated_hud.y =           50;
-    level.outdated_hud.alignX =      "center";
-    level.outdated_hud.alignY =      "top";
-    level.outdated_hud.horzAlign =   "center";
-    level.outdated_hud.vertAlign =   "top";
-    level.outdated_hud.label =       "^1Your version of Plutonium is outdated.";
-    level.outdated_hud.fontScale =   8;
-    level.outdated_hud.font =        "default";
-    level.outdated_hud.foreground =  true;
+    level.outdated_hud =                maps\_zombiemode_utility::create_simple_hud();
+    level.outdated_hud.y =              50;
+    level.outdated_hud.alignX =         "center";
+    level.outdated_hud.alignY =         "top";
+    level.outdated_hud.horzAlign =      "center";
+    level.outdated_hud.vertAlign =      "top";
+    level.outdated_hud.label =          "^1Your version of Plutonium is outdated.";
+    level.outdated_hud.fontScale =      8;
+    level.outdated_hud.font =           "default";
+    level.outdated_hud.foreground =     true;
 
-    level.outdated_hud_2 =             create_simple_hud();
-    level.outdated_hud_2.y =           75;
-    level.outdated_hud_2.alignX =      "center";
-    level.outdated_hud_2.alignY =      "top";
-    level.outdated_hud_2.horzAlign =   "center";
-    level.outdated_hud_2.vertAlign =   "top";
-    level.outdated_hud_2.label =       "^1Please update to the latest version to continue using the WAW Community Patch.";
-    level.outdated_hud_2.fontScale =   8;
-    level.outdated_hud_2.font =        "default";
-    level.outdated_hud_2.foreground =  true;
+    level.outdated_hud_2 =              maps\_zombiemode_utility::create_simple_hud();
+    level.outdated_hud_2.y =            75;
+    level.outdated_hud_2.alignX =       "center";
+    level.outdated_hud_2.alignY =       "top";
+    level.outdated_hud_2.horzAlign =    "center";
+    level.outdated_hud_2.vertAlign =    "top";
+    level.outdated_hud_2.label =        "^1Please update to the latest version to continue using the WAW Community Patch.";
+    level.outdated_hud_2.fontScale =    8;
+    level.outdated_hud_2.font =         "default";
+    level.outdated_hud_2.foreground =   true;
 }
 
 create_game_timer_hud()
@@ -488,7 +485,7 @@ create_game_timer_hud()
         return;
     }
 
-    level.game_timer_hud =        create_simple_hud();
+    level.game_timer_hud =        maps\_zombiemode_utility::create_simple_hud();
     level.game_timer_hud.alpha =  0;
     level.game_timer_hud          SetTimerUp(0);
 }
@@ -503,7 +500,7 @@ create_round_timer_hud()
         return;
     }
     
-    level.round_timer_hud =       create_simple_hud();
+    level.round_timer_hud =       maps\_zombiemode_utility::create_simple_hud();
     level.round_timer_hud.alpha = 0;
     level.round_timer_hud         SetText( "0:00" );
 
@@ -621,10 +618,10 @@ disable_timers()
 
     if ( GetDvar( "disable_timers" ) == "1" )
     {
-        level.game_timer_hud   destroy_hud();
-        level.game_timer_hud = undefined;
+        level.game_timer_hud    maps\_zombiemode_utility::destroy_hud();
+        level.game_timer_hud =  undefined;
 
-        level.round_timer_hud   destroy_hud();
+        level.round_timer_hud   maps\_zombiemode_utility::destroy_hud();
         level.round_timer_hud = undefined;
 
         level notify( "timers_destroyed" );
@@ -643,7 +640,7 @@ create_fixed_waffe_hud()
         return;
     }
 
-    level.fixed_waffe_hud =             create_simple_hud();
+    level.fixed_waffe_hud =             maps\_zombiemode_utility::create_simple_hud();
     level.fixed_waffe_hud.y =           15;
     level.fixed_waffe_hud.alignX =      "center";
     level.fixed_waffe_hud.alignY =      "top";
@@ -693,7 +690,7 @@ destroy_fixed_waffe_hud()
     
     if ( IsDefined( level.fixed_waffe_hud ) )
     {
-        level.fixed_waffe_hud destroy_hud();
+        level.fixed_waffe_hud maps\_zombiemode_utility::destroy_hud();
         level.fixed_waffe_hud = undefined;
     }
 }
@@ -706,10 +703,16 @@ insta_round_indicator()
 
     while ( true )
     {
+        wait 0.05;
+
+        if ( !IsDefined( level.zombie_health ) || !IsDefined( level.round_number ) )
+        {
+            continue;
+        }
+
         // watch for level.zombie_health to change
         if ( level.zombie_health == last_health )
         {
-            wait 0.05;
             continue;
         }
 
@@ -741,8 +744,6 @@ insta_round_indicator()
                 }
             }
         }
-
-        wait 0.05;
     }
 }
 
@@ -943,22 +944,22 @@ validate_color( value )
 
 array( a, b, c, d, e, f, g, h, i, j, k, l, m, n )
 {
-	array = [];
-	if ( IsDefined( a ) ) array[ 0] = a; else return array;
-	if ( IsDefined( b ) ) array[ 1] = b; else return array;
-	if ( IsDefined( c ) ) array[ 2] = c; else return array;
-	if ( IsDefined( d ) ) array[ 3] = d; else return array;
-	if ( IsDefined( e ) ) array[ 4] = e; else return array;
-	if ( IsDefined( f ) ) array[ 5] = f; else return array;
-	if ( IsDefined( g ) ) array[ 6] = g; else return array;
-	if ( IsDefined( h ) ) array[ 7] = h; else return array;
-	if ( IsDefined( i ) ) array[ 8] = i; else return array;
-	if ( IsDefined( j ) ) array[ 9] = j; else return array;
-	if ( IsDefined( k ) ) array[10] = k; else return array;
-	if ( IsDefined( l ) ) array[11] = l; else return array;
-	if ( IsDefined( m ) ) array[12] = m; else return array;
-	if ( IsDefined( n ) ) array[13] = n;
-	return array;
+    array = [];
+    if ( IsDefined( a ) ) array[ 0] = a; else return array;
+    if ( IsDefined( b ) ) array[ 1] = b; else return array;
+    if ( IsDefined( c ) ) array[ 2] = c; else return array;
+    if ( IsDefined( d ) ) array[ 3] = d; else return array;
+    if ( IsDefined( e ) ) array[ 4] = e; else return array;
+    if ( IsDefined( f ) ) array[ 5] = f; else return array;
+    if ( IsDefined( g ) ) array[ 6] = g; else return array;
+    if ( IsDefined( h ) ) array[ 7] = h; else return array;
+    if ( IsDefined( i ) ) array[ 8] = i; else return array;
+    if ( IsDefined( j ) ) array[ 9] = j; else return array;
+    if ( IsDefined( k ) ) array[10] = k; else return array;
+    if ( IsDefined( l ) ) array[11] = l; else return array;
+    if ( IsDefined( m ) ) array[12] = m; else return array;
+    if ( IsDefined( n ) ) array[13] = n;
+    return array;
 }
 
 noop()
@@ -975,25 +976,25 @@ noop()
 
 */
 
-prototype_custom_init()
+prototype_init()
 {
     func = getFunction( "maps/_zombiemode_prototype", "round_think" );
     replaceFunc( func, ::prototype_round_think );
 }
 
-asylum_custom_init()
+asylum_init()
 {
     func = getFunction( "maps/_zombiemode_asylum", "round_think" );
     replaceFunc( func, ::asylum_round_think );
 }
 
-sumpf_custom_init()
+sumpf_init()
 {
     func = getFunction( "maps/_zombiemode", "round_think" );
     replaceFunc( func, ::sumpf_round_think );
 }
 
-factory_custom_init()
+factory_init()
 {
     func = getFunction( "maps/_zombiemode", "round_think" );
     replaceFunc( func, ::factory_round_think );
@@ -1009,55 +1010,55 @@ prototype_round_think()
     spectators_respawn = getFunction( "maps/_zombiemode_prototype", "spectators_respawn" );
     chalk_round_hint = getFunction( "maps/_zombiemode_prototype", "chalk_round_hint" );
 
-	maps\_music::setmusicstate( "WAVE_1" );
+    maps\_music::setmusicstate( "WAVE_1" );
 
-	for ( ;; )
-	{
-		maxreward = 50 * level.round_number;
-		if ( maxreward > 500 )
+    for ( ;; )
+    {
+        maxreward = 50 * level.round_number;
+        if ( maxreward > 500 )
         {
-			maxreward = 500;
+            maxreward = 500;
         }
-		level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
-		level.round_timer = level.zombie_vars["zombie_round_time"];
+        level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
+        level.round_timer = level.zombie_vars["zombie_round_time"];
 
         [[ ai_calculate_health ]]();
         maps\_zombiemode_utility::add_later_round_spawners();
         [[ chalk_one_up ]]();
         maps\_zombiemode_powerups::powerup_round_start();
 
-		players = get_players();
-		array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
+        players = get_players();
+        array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
 
-		level thread [[ award_grenades_for_survivors ]]();
-		level thread [[ round_spawning ]]();
+        level thread [[ award_grenades_for_survivors ]]();
+        level thread [[ round_spawning ]]();
         
         level notify( "start_of_round" );
         
-		[[ round_wait ]](); 
-		level.first_round = false;
+        [[ round_wait ]](); 
+        level.first_round = false;
         level notify( "end_of_round" );
 
-		level thread [[ spectators_respawn ]]();
-		level thread [[ chalk_round_hint ]]();
+        level thread [[ spectators_respawn ]]();
+        level thread [[ chalk_round_hint ]]();
 
-		wait( level.zombie_vars["zombie_between_round_time"] ); 
+        wait( level.zombie_vars["zombie_between_round_time"] ); 
 
-		// here's the difficulty increase over time area
-		timer = level.zombie_vars["zombie_spawn_delay"];
-		if ( timer < 0.08 )
-		{
-			timer = 0.08; 
-		}	
+        // here's the difficulty increase over time area
+        timer = level.zombie_vars["zombie_spawn_delay"];
+        if ( timer < 0.08 )
+        {
+            timer = 0.08; 
+        }   
 
-		level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
+        level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
 
-		// Increase the zombie move speed
-		level.zombie_move_speed = level.round_number * 8;
-		level.round_number++; 
+        // Increase the zombie move speed
+        level.zombie_move_speed = level.round_number * 8;
+        level.round_number++; 
 
-		level notify( "between_round_over" );
-	}
+        level notify( "between_round_over" );
+    }
 }
 
 asylum_round_think()
@@ -1070,31 +1071,31 @@ asylum_round_think()
     spectators_respawn = getFunction( "maps/_zombiemode_asylum", "spectators_respawn" );
     chalk_round_hint = getFunction( "maps/_zombiemode_asylum", "chalk_round_hint" );
 
-	for ( ;; )
-	{
-		maxreward = 50 * level.round_number;
-		if ( maxreward > 500 )
+    for ( ;; )
+    {
+        maxreward = 50 * level.round_number;
+        if ( maxreward > 500 )
         {
-			maxreward = 500;
+            maxreward = 500;
         }
-		level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
-		level.round_timer = level.zombie_vars["zombie_round_time"]; 
+        level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
+        level.round_timer = level.zombie_vars["zombie_round_time"]; 
 
-		[[ ai_calculate_health ]](); 
-		maps\_zombiemode_utility::add_later_round_spawners();
-		[[ chalk_one_up ]]();
-		maps\_zombiemode_powerups::powerup_round_start();
+        [[ ai_calculate_health ]](); 
+        maps\_zombiemode_utility::add_later_round_spawners();
+        [[ chalk_one_up ]]();
+        maps\_zombiemode_powerups::powerup_round_start();
 
-		players = get_players();
-		array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
+        players = get_players();
+        array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
 
-		level thread [[ award_grenades_for_survivors ]]();
+        level thread [[ award_grenades_for_survivors ]]();
         level thread [[ round_spawning ]]();
         
         level notify( "start_of_round" );
         
-		[[ round_wait ]](); 
-		level.first_round = false;
+        [[ round_wait ]](); 
+        level.first_round = false;
         level notify( "end_of_round" );
 
         level thread [[ spectators_respawn ]]();
@@ -1115,7 +1116,7 @@ asylum_round_think()
         if ( timer < 0.08 )
         {
             timer = 0.08; 
-        }	
+        }   
 
         // keep scaling dog and human delays, but dog delay has a second at least so they dont clump as much
         level.zombie_vars["zombie_spawn_dog_delay"] = timer * 0.95;
@@ -1126,7 +1127,7 @@ asylum_round_think()
         level.round_number++; 
 
         level notify( "between_round_over" );
-	}
+    }
 }
 
 sumpf_round_think()
@@ -1138,50 +1139,50 @@ sumpf_round_think()
     chalk_round_hint = getFunction( "maps/_zombiemode", "chalk_round_hint" );
 
     for ( ;; )
-	{
-		maxreward = 50 * level.round_number;
-		if ( maxreward > 500 )
+    {
+        maxreward = 50 * level.round_number;
+        if ( maxreward > 500 )
         {
-			maxreward = 500;
+            maxreward = 500;
         }
-		level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
-		level.round_timer = level.zombie_vars["zombie_round_time"]; 
-		
-		maps\_zombiemode_utility::add_later_round_spawners();
-		[[ chalk_one_up ]]();
-		maps\_zombiemode_powerups::powerup_round_start();
+        level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
+        level.round_timer = level.zombie_vars["zombie_round_time"]; 
+        
+        maps\_zombiemode_utility::add_later_round_spawners();
+        [[ chalk_one_up ]]();
+        maps\_zombiemode_powerups::powerup_round_start();
 
-		players = get_players();
-		array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
+        players = get_players();
+        array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
 
-		level thread [[ award_grenades_for_survivors ]]();
-		level.round_start_time = getTime();
-		level thread [[ level.round_spawn_func ]]();
+        level thread [[ award_grenades_for_survivors ]]();
+        level.round_start_time = getTime();
+        level thread [[ level.round_spawn_func ]]();
 
         level notify( "start_of_round" );
 
-		[[ round_wait ]](); 
-		level.first_round = false;
+        [[ round_wait ]](); 
+        level.first_round = false;
         level notify( "end_of_round" );
 
-		level thread [[ spectators_respawn ]]();
-		level thread [[ chalk_round_hint ]]();
+        level thread [[ spectators_respawn ]]();
+        level thread [[ chalk_round_hint ]]();
 
-		wait( level.zombie_vars["zombie_between_round_time"] ); 
+        wait( level.zombie_vars["zombie_between_round_time"] ); 
 
-		// here's the difficulty increase over time area
-		timer = level.zombie_vars["zombie_spawn_delay"];
-		if ( timer < 0.08 )
-		{
-			timer = 0.08; 
-		}	
+        // here's the difficulty increase over time area
+        timer = level.zombie_vars["zombie_spawn_delay"];
+        if ( timer < 0.08 )
+        {
+            timer = 0.08; 
+        }   
 
-		level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
-		level.zombie_move_speed = level.round_number * 8;
-		level.round_number++;
+        level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
+        level.zombie_move_speed = level.round_number * 8;
+        level.round_number++;
 
-		level notify( "between_round_over" );
-	}
+        level notify( "between_round_over" );
+    }
 }
 
 factory_round_think()
@@ -1193,53 +1194,53 @@ factory_round_think()
     chalk_round_hint = getFunction( "maps/_zombiemode", "chalk_round_hint" );
     rebuild_barrier_reward_reset = getFunction( "maps/_zombiemode_blockers_new", "rebuild_barrier_reward_reset" );
 
-	for ( ;; )
-	{
-		maxreward = 50 * level.round_number;
-		if ( maxreward > 500 )
+    for ( ;; )
+    {
+        maxreward = 50 * level.round_number;
+        if ( maxreward > 500 )
         {
-			maxreward = 500;
+            maxreward = 500;
         }
-		level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
-		level.round_timer = level.zombie_vars["zombie_round_time"]; 
+        level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
+        level.round_timer = level.zombie_vars["zombie_round_time"]; 
 
-		maps\_zombiemode_utility::add_later_round_spawners();
-		[[ chalk_one_up ]]();
-		maps\_zombiemode_powerups::powerup_round_start();
+        maps\_zombiemode_utility::add_later_round_spawners();
+        [[ chalk_one_up ]]();
+        maps\_zombiemode_powerups::powerup_round_start();
 
-		players = get_players();
-		array_thread( players, rebuild_barrier_reward_reset );
-		level thread [[ award_grenades_for_survivors ]]();
+        players = get_players();
+        array_thread( players, rebuild_barrier_reward_reset );
+        level thread [[ award_grenades_for_survivors ]]();
 
-		bbPrint( "zombie_rounds: round %d player_count %d", level.round_number, players.size );
+        bbPrint( "zombie_rounds: round %d player_count %d", level.round_number, players.size );
 
-		level.round_start_time = getTime();
-		level thread [[ level.round_spawn_func ]]();
+        level.round_start_time = getTime();
+        level thread [[ level.round_spawn_func ]]();
 
         level notify( "start_of_round" );
 
-		[[ round_wait ]](); 
-		level.first_round = false;
+        [[ round_wait ]](); 
+        level.first_round = false;
         level notify( "end_of_round" );
 
-		level thread [[ spectators_respawn ]]();
-		level thread [[ chalk_round_hint ]]();
+        level thread [[ spectators_respawn ]]();
+        level thread [[ chalk_round_hint ]]();
 
-		wait( level.zombie_vars["zombie_between_round_time"] ); 
+        wait( level.zombie_vars["zombie_between_round_time"] ); 
 
-		// here's the difficulty increase over time area
-		timer = level.zombie_vars["zombie_spawn_delay"];
-		if ( timer < 0.08 )
-		{
-			timer = 0.08; 
-		}	
+        // here's the difficulty increase over time area
+        timer = level.zombie_vars["zombie_spawn_delay"];
+        if ( timer < 0.08 )
+        {
+            timer = 0.08; 
+        }   
 
-		level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
-		level.zombie_move_speed = level.round_number * 8;
-		level.round_number++;
+        level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
+        level.zombie_move_speed = level.round_number * 8;
+        level.round_number++;
 
-		level notify( "between_round_over" );
-	}
+        level notify( "between_round_over" );
+    }
 }
 
 /*
@@ -1252,7 +1253,7 @@ factory_round_think()
 
 */
 
-lockdown_custom_init()
+lockdown_init()
 {
     allow_cheats = getFunction( "maps/nazi_zombie_lockdown", "allow_cheats" );
     if ( IsDefined( allow_cheats ) )
