@@ -8,7 +8,7 @@ create_fixed_waffe_hud()
         return;
     }
 
-    level.fixed_waffe_hud =             maps\_zombiemode_utility::create_simple_hud();
+    level.fixed_waffe_hud =             create_simple_hud();
     level.fixed_waffe_hud.y =           15;
     level.fixed_waffe_hud.alignX =      "center";
     level.fixed_waffe_hud.alignY =      "top";
@@ -58,7 +58,7 @@ destroy_fixed_waffe_hud()
     
     if ( IsDefined( level.fixed_waffe_hud ) )
     {
-        level.fixed_waffe_hud maps\_zombiemode_utility::destroy_hud();
+        level.fixed_waffe_hud destroy_hud();
         level.fixed_waffe_hud = undefined;
     }
 }

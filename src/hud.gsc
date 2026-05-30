@@ -71,7 +71,7 @@ create_outdated_hud()
         return;
     }
 
-    level.outdated_hud =                maps\_zombiemode_utility::create_simple_hud();
+    level.outdated_hud =                create_simple_hud();
     level.outdated_hud.y =              50;
     level.outdated_hud.alignX =         "center";
     level.outdated_hud.alignY =         "top";
@@ -82,7 +82,7 @@ create_outdated_hud()
     level.outdated_hud.font =           "default";
     level.outdated_hud.foreground =     true;
 
-    level.outdated_hud_2 =              maps\_zombiemode_utility::create_simple_hud();
+    level.outdated_hud_2 =              create_simple_hud();
     level.outdated_hud_2.y =            75;
     level.outdated_hud_2.alignX =       "center";
     level.outdated_hud_2.alignY =       "top";
@@ -104,7 +104,7 @@ create_game_timer_hud()
         return;
     }
 
-    level.game_timer_hud =        maps\_zombiemode_utility::create_simple_hud();
+    level.game_timer_hud =        create_simple_hud();
     level.game_timer_hud.alpha =  0;
     level.game_timer_hud          SetTimerUp(0);
 }
@@ -119,7 +119,7 @@ create_round_timer_hud()
         return;
     }
     
-    level.round_timer_hud =       maps\_zombiemode_utility::create_simple_hud();
+    level.round_timer_hud =       create_simple_hud();
     level.round_timer_hud.alpha = 0;
     level.round_timer_hud         SetText( "0:00" );
 
@@ -237,10 +237,10 @@ disable_timers()
 
     if ( GetDvar( "disable_timers" ) == "1" )
     {
-        level.game_timer_hud    maps\_zombiemode_utility::destroy_hud();
+        level.game_timer_hud    destroy_hud();
         level.game_timer_hud =  undefined;
 
-        level.round_timer_hud   maps\_zombiemode_utility::destroy_hud();
+        level.round_timer_hud   destroy_hud();
         level.round_timer_hud = undefined;
 
         level notify( "timers_destroyed" );
