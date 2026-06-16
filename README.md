@@ -1,12 +1,11 @@
 # [DOWNLOAD HERE](https://gitlab.com/-/project/69300023/uploads/3ea0298c3d2a9327a13b219a1f1a19b5/waw-community-patch.gsc)
 
 # WAW-Community-Patch
-The community patch for playing World at War Zombies competitively. This patch is mandatory for Top 10 runs.
+The community patch for playing World at War Zombies competitively. This patch is mandatory for all competitive runs.
 
 # Installing
 1. Download the patch from [this link](https://gitlab.com/-/project/69300023/uploads/3ea0298c3d2a9327a13b219a1f1a19b5/waw-community-patch.gsc) or from the blue text above, DO NOT download from anywhere else.
-2. Navigate to `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp`
-3. Create a folder called `zom` and place the patch in that newly created folder.
+2. Navigate to `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp` and place the patch in there.
 
 > [!TIP]
 > This is a Plutonium only patch, it will not work on Steam.
@@ -14,10 +13,10 @@ The community patch for playing World at War Zombies competitively. This patch i
 > [!CAUTION]
 > If you have any other patches in this folder that are not from the Plutonium client, remove them.
 > 
-> If you are not sure about what is custom or not, simply delete the `raw` folder and re-open `Plutonium.exe`, it will automatically re-download the necessary files. You will have to re-install the community patch after this.
+> If you are not sure about what is custom or not, simply delete the `raw` folder and re-open `plutonium.exe`, it will automatically re-download the necessary files. You will have to re-install the community patch after this.
 
 > [!CAUTION]
-> If the patch gives you an outdated warning message, simply re-open `Plutonium.exe` and it will update for you, this is how you should be opening the client every time.
+> If the patch gives you an outdated warning message, simply re-open `plutonium.exe` and it will update for you, this is how you should be opening the client every time.
 
 # Features
 
