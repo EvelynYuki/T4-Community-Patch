@@ -1,7 +1,5 @@
 init_hud()
 {
-    level endon( "intermission" );
-
     // timer huds
     create_game_timer_hud();
     create_round_timer_hud();
@@ -18,12 +16,6 @@ init_hud()
     {
         level thread insta_round_indicator();
     }
-
-    // if fixed waffe is enabled at the start, create the hud
-    if ( is_map( "factory" ) && is_fixed_waffe_enabled() )
-    {
-        create_fixed_waffe_hud();
-    }
 }
 
 print_watermark_messages()
@@ -36,6 +28,11 @@ print_watermark_messages()
     patch_version = "2.9 (DEBUG)";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
     messages[ messages.size ] = "backspeed_message";
+
+    if ( GetDvar( "g_fix_tesla_bug" ) == "1" )
+    {
+        messages[ messages.size ] = "^6Fixed Waffe: ^2Enabled";
+    }
 
     for ( i = 0; i < messages.size; i++ )
     {
@@ -63,8 +60,6 @@ print_watermark_messages()
 
 create_outdated_hud()
 {
-    level endon( "intermission" );
-
     // prevent any duplicates
     if ( IsDefined( level.outdated_hud ) )
     {
@@ -96,8 +91,6 @@ create_outdated_hud()
 
 create_game_timer_hud()
 {
-    level endon( "intermission" );
-
     // prevent duplicate timers
     if ( IsDefined( level.game_timer_hud ) )
     {
@@ -111,8 +104,6 @@ create_game_timer_hud()
 
 create_round_timer_hud()
 {
-    level endon( "intermission" );
-
     // prevent duplicate timers
     if ( IsDefined( level.round_timer_hud ) )
     {
@@ -192,8 +183,6 @@ legacy_round_timer_think()
 
 update_timers()
 {
-    level endon( "intermission" );
-
     // total timer
     game_timer_r =                          validate_color( GetDvarInt( "game_timer_r" ) / 255.0 );
     game_timer_g =                          validate_color( GetDvarInt( "game_timer_g" ) / 255.0 );
@@ -227,8 +216,6 @@ update_timers()
 
 disable_timers()
 {
-    level endon( "intermission" );
-
     if ( !IsDefined( level.game_timer_hud ) || !IsDefined( level.round_timer_hud ) )
     {
         SetDvar( "disable_timers", "0" );
@@ -316,8 +303,6 @@ pause_timer( time )
 
 make_timers_visible()
 {
-    level endon( "intermission" );
-
     if ( !IsDefined( level.game_timer_hud ) || !IsDefined( level.round_timer_hud ) )
     {
         return;

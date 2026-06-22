@@ -64,7 +64,8 @@ on_player_spawned()
     // keep the IsBot check though
     if ( !self IsBot() )
     {
-        self thread watch_player_maxfps();
+        self thread client_dvar_watcher();
+        self thread client_dvar_response_watcher();
     }
 
     // total timer and round timer
@@ -78,13 +79,5 @@ on_player_spawned()
     if ( is_stock_map() )
     {
         level thread checksums_watcher();
-    }
-
-    // fixed waffe is only on der riese at the moment
-    // maybe expand to other maps?
-    if ( is_map( "factory" ) )
-    {
-        flag_init( "fixed_waffe_set" );
-        self thread fixed_waffe_watcher();
     }
 }

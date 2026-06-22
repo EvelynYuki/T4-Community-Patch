@@ -26,26 +26,26 @@ get_level_init()
 
 prototype_init()
 {
-    func = getFunction( "maps/_zombiemode_prototype", "round_think" );
-    replaceFunc( func, ::prototype_round_think );
+    round_think_func = getFunction( "maps/_zombiemode_prototype", "round_think" );
+    replaceFunc( round_think_func, ::prototype_round_think );
 }
 
 asylum_init()
 {
-    func = getFunction( "maps/_zombiemode_asylum", "round_think" );
-    replaceFunc( func, ::asylum_round_think );
+    round_think_func = getFunction( "maps/_zombiemode_asylum", "round_think" );
+    replaceFunc( round_think_func, ::asylum_round_think );
 }
 
 sumpf_init()
 {
-    func = getFunction( "maps/_zombiemode", "round_think" );
-    replaceFunc( func, ::sumpf_round_think );
+    round_think_func = getFunction( "maps/_zombiemode", "round_think" );
+    replaceFunc( round_think_func, ::sumpf_round_think );
 }
 
 factory_init()
 {
-    func = getFunction( "maps/_zombiemode", "round_think" );
-    replaceFunc( func, ::factory_round_think );
+    round_think_func = getFunction( "maps/_zombiemode", "round_think" );
+    replaceFunc( round_think_func, ::factory_round_think );
 }
 
 prototype_round_think()

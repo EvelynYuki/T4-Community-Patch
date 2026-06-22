@@ -32,10 +32,9 @@ get_plutonium_version()
     return Int( parsed );
 }
 
-parse_dvar_vec( dvar_name )
+parse_dvar_vec( value )
 {
-    str_value = string( GetDvar( dvar_name ) );
-    tokens = StrTok( str_value, " " );
+    tokens = StrTok( value, " " );
 
     if ( !IsDefined( tokens ) || tokens.size < 2 )
     {
@@ -46,6 +45,29 @@ parse_dvar_vec( dvar_name )
     y = Int( tokens[1] );
 
     return array( x, y );
+}
+
+// float( value ) does not exist
+parse_dvar_float( str )
+{
+    parts = StrTok( str, "." );
+    whole = Int( parts[0] );
+
+    if ( parts.size > 1 )
+    {
+        frac_str = parts[1];
+        frac = Int( frac_str );
+
+        divisor = 1;
+        for ( i = 0; i < frac_str.size; i++ )
+        {
+            divisor *= 10;
+        }
+
+        return whole + ( frac / divisor );
+    }
+
+    return whole;
 }
 
 validate_color( value )

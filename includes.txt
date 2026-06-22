@@ -1,8 +1,9 @@
 src/main.gsc
 src/hud.gsc
 src/dvars.gsc
+src/feature_dvars.gsc
+src/client_dvars.gsc
 src/backspeed.gsc
 src/anticheat.gsc
-src/fixed_waffe.gsc
 src/level_inits.gsc
 src/utils.gsc

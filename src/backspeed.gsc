@@ -3,7 +3,6 @@ set_backspeed()
     level endon( "intermission" );
 
     players = get_players();
-
     for ( i = 0; i < players.size; i++ )
     {
         players[i] thread toggle_backspeed();
@@ -13,7 +12,6 @@ set_backspeed()
 
 toggle_backspeed()
 {
-    level endon( "intermission" );
     self endon( "disconnect" );
 
     if ( GetDvar( "fixed_backspeed" ) == "1" )
