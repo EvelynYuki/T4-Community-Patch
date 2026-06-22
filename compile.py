@@ -9,7 +9,7 @@ OUTPUT_NAME = "waw-community-patch.gsc"
 OUTPUT_PATH = os.path.join(CWD, "build", OUTPUT_NAME)
 
 LOCALAPPDATA = os.environ.get("LOCALAPPDATA") or ""
-SCRIPTS_ZOM_DIR = os.path.join(LOCALAPPDATA, "Plutonium", "storage", "t4", "raw", "scripts", "sp", "zom")
+SCRIPTS_ZOM_DIR = os.path.join(LOCALAPPDATA, "Plutonium-staging", "storage", "t4", "raw", "scripts", "sp", "zom")
 
 def copy_to_pluto():
     os.makedirs(SCRIPTS_ZOM_DIR, exist_ok=True)
