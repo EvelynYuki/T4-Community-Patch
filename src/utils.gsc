@@ -1,3 +1,8 @@
+setTextSafe( str )
+{
+    self setTextUnlimited( str );
+}
+
 is_campaign()
 {
     return !IsDefined( level.zombiemode ) && !level.zombiemode;
