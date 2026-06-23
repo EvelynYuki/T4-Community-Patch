@@ -48,21 +48,7 @@ check_fov( player, name, value )
     
     if ( name == "cg_fov" )
     {
-        level.player_fovs[ player.playername ] = fov;
-
-        if ( fov > 120.0 )
-        {
-            warn_players( player.playername, name + " must be a value between 65-120" );
-        }
-    }
-
-    if ( name == "cg_fovmin" )
-    {
-        // they might set this higher
-        if ( fov >= level.player_fovs[ player.playername ] )
-        {
-            level.player_fovs[ player.playername ] = fov;
-        }
+        level.player_fovs[ player.playername ][ name ] = fov;
 
         if ( fov > 120.0 )
         {
@@ -72,22 +58,33 @@ check_fov( player, name, value )
 
     if ( name == "cg_fovscale" )
     {
+        level.player_fovs[ player.playername ][ name ] = fov;
+
         if ( fov > 1.8 )
         {
             warn_players( player.playername, name + " must be a value between 1.0-1.8" );
         }
 
-        player_fov = level.player_fovs[ player.playername ];
-        result = player_fov * fov;
+        cg_fov = level.player_fovs[ player.playername ][ "cg_fov" ];
+        result = cg_fov * fov;
 
         if ( result > 120.0 )
         {
             warn_players( player.playername, "cg_fov or cg_fovscale must be set lower" );
         }
+    }
 
-        printf( "cg_fov: ", player_fov );
-        printf( "cg_fovscale: ", fov );
-        printf( "cg_fov * cg_fovscale: ", result );
+    // cg_fov * cg_fovscale will override cg_fovmin if it is lower
+    player_cg_fov = level.player_fovs[ player.playername ][ "cg_fov" ];
+    player_cg_fovscale = level.player_fovs[ player.playername ][ "cg_fovscale" ];
+
+    if ( name == "cg_fovmin" && ( player_cg_fov * player_cg_fovscale ) < fov )
+    {
+        // they might set this higher
+        if ( fov > 120.0 )
+        {
+            warn_players( player.playername, name + " must be a value between 65-120" );
+        }
     }
 }
 

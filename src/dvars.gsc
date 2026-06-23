@@ -15,8 +15,6 @@ register_dvar_tables()
     level.feature_dvar_watchers = [];
     level.client_dvar_watchers = [];
     level.client_dvar_names = [];
-
-    // fov
     level.player_fovs = [];
 
     // non-client specific
@@ -51,8 +49,8 @@ register_dvar_tables()
     // client specific watchers
     register_client_dvar( "com_maxfps",                         ::check_max_fps );
     register_client_dvar( "cg_fov",                             ::check_fov );
-    register_client_dvar( "cg_fovmin",                          ::check_fov );
     register_client_dvar( "cg_fovscale",                        ::check_fov );
+    register_client_dvar( "cg_fovmin",                          ::check_fov );
     register_client_dvar( "cg_debuginfocorneroffset",           ::check_debug_offset );
 }
 

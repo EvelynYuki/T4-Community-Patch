@@ -25,6 +25,11 @@ client_dvar_response_watcher()
     for ( ;; )
     {
         self waittill( "get_client_dvar_response", name, value );
+
+        if ( !IsDefined( level.player_fovs[ self.playername ] ) )
+        {
+            self setup_fov_tables();
+        }
         
         data = get_client_dvar_data( name );
         if ( !IsDefined( data ) )
@@ -39,4 +44,11 @@ client_dvar_response_watcher()
             [[ callback ]]( self, name, value );
         }
     }
+}
+
+setup_fov_tables()
+{
+    level.player_fovs[ self.playername ] = [];
+    level.player_fovs[ self.playername ][ "cg_fov" ] = 0.0;
+    level.player_fovs[ self.playername ][ "cg_fovscale" ] = 0.0;
 }
