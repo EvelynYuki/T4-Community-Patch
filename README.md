@@ -104,25 +104,7 @@ You can configure both timers featured in the patch to your liking, such as the 
 | `seta round_timer_g [value]`                 |           Green component of the round timer color.           |
 | `seta round_timer_b [value]`                 |           Blue component of the round timer color.            |
 
-## Campaign Difficulty Detection
-This will detect if you have changed the campaign difficulty at the start of each game, you MUST set it to **Regular** as per the World at War rules.
+## For game verificators
+Every file loaded into the game has a unique checksum, if a file is not from vanilla, that file will be displayed on the top left of Plutonium.
 
-## CRC32 Checksums
-Every file loaded into a game of World at War has a unique CRC32 checksum, if a file is changed at all or is completely new (GSC script or .FF file), that file will be displayed on the top left of Plutonium if the dvar `cg_flashScriptHashes` is set to `1`.
-
-> [!CAUTION]
-> The patch will automatically show these for you at random, if the checksum of the patch does not match with the version shown at all times, the game is not legit.
-> 
-> The same applies if there are files being displayed that are not normally there.
-
-|         File Name         | Version |    CRC32     |
-| :-----------------------: | :-----: | :----------: |
-| `waw-community-patch.gsc` |   2.8   | `0xCE09B2AF` |
-| `waw-community-patch.gsc` |   2.7   | `0x9130B27D` |
-| `waw-community-patch.gsc` |   2.6   | `0xE42169CA` |
-| `waw-community-patch.gsc` |   2.5   | `0x0CBB961E` |
-| `waw-community-patch.gsc` |   2.4   | `0x51E3E3D5` |
-| `waw-community-patch.gsc` |   2.3   | `0x243A2997` |
-| `waw-community-patch.gsc` |   2.2   | `0xB3643E04` |
-| `waw-community-patch.gsc` |   2.1   | `0x92EB8011` |
-| `waw-community-patch.gsc` |   2.0   | `0x831806BF` |
+The patch will automatically show these at the start of the game and during the run at the end of round 4, 9, 29, 49, 69 & 99. From then on, it will display every 50 rounds, for example 149, 199, etc.
