@@ -1,6 +1,6 @@
 init_dvars()
 {
-    set_anticheat_dvars();
+    init_anticheat();
     register_dvar_tables();
 
     // fixed waffe toggle (requires fast_restart)

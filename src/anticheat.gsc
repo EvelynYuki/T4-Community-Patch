@@ -1,4 +1,4 @@
-set_anticheat_dvars()
+init_anticheat()
 {
     SetDvar( "cg_drawIdentifier", "1" );
     SetDvar( "cg_flashScriptHashes", "1" );
