@@ -4,8 +4,10 @@ init_hud()
     create_round_timer_hud();
     update_timers(); // populate timer dvars
 
-    // notify users to update Plutonium, new "dvar_changed" notify is necessary
-    if ( get_plutonium_version() < 5278 )
+    // notify users to update Plutonium because:
+    // - new "dvar_changed" notify is necessary (r5278+)
+    // - new client dvar builtins (r5334+)
+    if ( get_plutonium_version() < 5334 )
     {
         create_outdated_hud();
     }
