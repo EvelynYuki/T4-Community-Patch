@@ -3,6 +3,8 @@ init_anticheat()
     SetDvar( "cg_drawIdentifier", "1" );
     SetDvar( "cg_flashScriptHashes", "1" );
     SetDvar( "cg_drawFPS", "1" );
+
+    level thread end_game_checksums();
 }
 
 checksums_watcher()
@@ -25,6 +27,12 @@ checksums_watcher()
             }
         }
     }
+}
+
+end_game_checksums()
+{
+    level waittill( "intermission" );
+    cmdexec( "flashScriptHashes" );
 }
 
 warn_players( name, reason )

@@ -1,6 +1,5 @@
 init_hud()
 {
-    // timer huds
     create_game_timer_hud();
     create_round_timer_hud();
     update_timers(); // populate timer dvars
