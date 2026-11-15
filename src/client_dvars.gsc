@@ -26,9 +26,9 @@ client_dvar_response_watcher()
     {
         self waittill( "get_client_dvar_response", name, value );
 
-        if ( !IsDefined( level.player_fovs[ self.playername ] ) )
+        if ( !IsDefined( level.player_dvar_states[ self.playername ] ) )
         {
-            self setup_fov_tables();
+            init_dvar_state_table( self.playername );
         }
         
         data = get_client_dvar_data( name );
@@ -46,9 +46,10 @@ client_dvar_response_watcher()
     }
 }
 
-setup_fov_tables()
+init_dvar_state_table( playername )
 {
-    level.player_fovs[ self.playername ] = [];
-    level.player_fovs[ self.playername ][ "cg_fov" ] = 0.0;
-    level.player_fovs[ self.playername ][ "cg_fovscale" ] = 0.0;
+    level.player_dvar_states[ playername ] = [];
+    level.player_dvar_states[ playername ][ "cg_fov" ] =           0.0;
+    level.player_dvar_states[ playername ][ "cg_fovscale" ] =      0.0;
+    level.player_dvar_states[ playername ][ "com_maxfps" ] =       0; // explicitly an int in the engine
 }

@@ -15,7 +15,7 @@ register_dvar_tables()
     level.feature_dvar_watchers = [];
     level.client_dvar_watchers = [];
     level.client_dvar_names = [];
-    level.player_fovs = [];
+    level.player_dvar_states = [];
 
     // non-client specific
     register_feature_dvar( "fixed_waffe",                       "0",        undefined );

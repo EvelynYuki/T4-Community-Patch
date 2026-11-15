@@ -45,6 +45,20 @@ check_max_fps( player, name, value )
 {
     maxfps = Int( value );
 
+    if ( !isdefined( level.player_dvar_states[ player.playername ][ "init_com_maxfps" ] ) )
+    {
+        level.player_dvar_states[ player.playername ][ "init_com_maxfps" ] = maxfps;
+    }
+    else
+    {
+        initial_max_fps = Int( level.player_dvar_states[ player.playername ][ "init_com_maxfps" ] );
+
+        if ( maxfps != initial_max_fps )
+        {
+            warn_players( player.playername, "com_maxfps must remain the same for the entire game" );
+        }
+    }
+
     if ( maxfps < 20 || maxfps > 250 )
     {
         warn_players( player.playername, name + " must be between 20-250" );
@@ -57,7 +71,7 @@ check_fov( player, name, value )
     
     if ( name == "cg_fov" )
     {
-        level.player_fovs[ player.playername ][ name ] = fov;
+        level.player_dvar_states[ player.playername ][ name ] = fov;
 
         if ( fov > 120.0 )
         {
@@ -67,14 +81,14 @@ check_fov( player, name, value )
 
     if ( name == "cg_fovscale" )
     {
-        level.player_fovs[ player.playername ][ name ] = fov;
+        level.player_dvar_states[ player.playername ][ name ] = fov;
 
         if ( fov > 1.8 )
         {
             warn_players( player.playername, name + " must be a value between 1.0-1.8" );
         }
 
-        cg_fov = level.player_fovs[ player.playername ][ "cg_fov" ];
+        cg_fov = level.player_dvar_states[ player.playername ][ "cg_fov" ];
         result = cg_fov * fov;
 
         if ( result > 120.0 )
@@ -84,8 +98,8 @@ check_fov( player, name, value )
     }
 
     // cg_fov * cg_fovscale will override cg_fovmin if it is lower
-    player_cg_fov = level.player_fovs[ player.playername ][ "cg_fov" ];
-    player_cg_fovscale = level.player_fovs[ player.playername ][ "cg_fovscale" ];
+    player_cg_fov = level.player_dvar_states[ player.playername ][ "cg_fov" ];
+    player_cg_fovscale = level.player_dvar_states[ player.playername ][ "cg_fovscale" ];
 
     if ( name == "cg_fovmin" && ( player_cg_fov * player_cg_fovscale ) < fov )
     {
