@@ -30,6 +30,7 @@ checksums_watcher()
 warn_players( name, reason )
 {
     printf( name, ": ", reason );
+    iPrintLnBold( name + ": " + reason );
 }
 
 check_max_fps( player, name, value )
