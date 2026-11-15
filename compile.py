@@ -24,9 +24,8 @@ def compile_source_files(files, output_path):
 
         print(f"Including {relative_path}")
 
-        # exclude entry point from the output header, it looks ugly that way
         if file != ENTRY_POINT:
-            output.append(f"\n//\n// {relative_path}\n//\n")
+            output.append("")
 
         with open(file, "r", encoding="utf-8") as f:
             output.append(f.read())
@@ -58,7 +57,7 @@ def gather_source_files():
 def main():
     files = gather_source_files()
     compile_source_files(files, OUTPUT_PATH)
-    copy_to_pluto()
+    # copy_to_pluto()
 
     print(f"Compiled {OUTPUT_NAME}")
 
