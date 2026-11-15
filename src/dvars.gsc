@@ -4,7 +4,7 @@ init_dvars()
     register_dvar_tables();
 
     // fixed waffe toggle (requires fast_restart)
-    SetDvar( "g_fix_tesla_bug", GetDvar( "fixed_waffe" ) );
+    SetDvar( "g_fix_tesla_bug", GetDvar( "fixed_waffe" ) == "1" );
 
     // look for specific dvar changes
     level thread feature_dvar_watcher();
