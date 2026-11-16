@@ -2,7 +2,6 @@ get_level_init()
 {
     switch ( level.script )
     {
-        // stock
         case "nazi_zombie_prototype":
             return ::prototype_init;
 
@@ -14,10 +13,6 @@ get_level_init()
 
         case "nazi_zombie_factory":
             return ::factory_init;
-
-        // customs
-        case "nazi_zombie_lockdown":
-            return ::lockdown_init;
 
         default:
             return undefined;
@@ -288,14 +283,5 @@ factory_round_think()
         level.round_number++;
 
         level notify( "between_round_over" );
-    }
-}
-
-lockdown_init()
-{
-    allow_cheats = getFunction( "maps/nazi_zombie_lockdown", "allow_cheats" );
-    if ( IsDefined( allow_cheats ) )
-    {
-        replaceFunc( allow_cheats, ::noop );
     }
 }

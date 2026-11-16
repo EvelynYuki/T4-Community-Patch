@@ -5,6 +5,32 @@ init_anticheat()
     SetDvar( "cg_drawFPS", "1" );
 
     level thread end_game_checksums();
+
+    if ( GetDvar( "fs_game" ) != "" )
+    {
+        replaceBuiltinFunction( "SetDvar", ::set_dvar_hook );
+        replaceBuiltinFunction( "SetClientDvar", ::set_client_dvar_hook );
+    }
+}
+
+set_dvar_hook( name, value )
+{
+    if ( name == "sv_cheats" )
+    {
+        return;
+    }
+
+    invokeBuiltin( "SetDvar", name, value );
+}
+
+set_client_dvar_hook( name, value )
+{
+    if ( name == "sv_cheats" )
+    {
+        return;
+    }
+
+    invokeBuiltin( "SetClientDvar", name, value );
 }
 
 checksums_watcher()
@@ -37,7 +63,7 @@ end_game_checksums()
 
 warn_players( name, reason )
 {
-    printf( name, ": ", reason );
+    printf( name + ": " + reason );
     iPrintLnBold( name + ": " + reason );
 }
 
