@@ -45,15 +45,7 @@ factory_init()
 
 prototype_round_think()
 {
-    ai_calculate_health = getFunction( "maps/_zombiemode_prototype", "ai_calculate_health" );
-    chalk_one_up = getFunction( "maps/_zombiemode_prototype", "chalk_one_up" );
-    award_grenades_for_survivors = getFunction( "maps/_zombiemode_prototype", "award_grenades_for_survivors" );
-    round_spawning = getFunction( "maps/_zombiemode_prototype", "round_spawning" );
-    round_wait = getFunction( "maps/_zombiemode_prototype", "round_wait" );
-    spectators_respawn = getFunction( "maps/_zombiemode_prototype", "spectators_respawn" );
-    chalk_round_hint = getFunction( "maps/_zombiemode_prototype", "chalk_round_hint" );
-
-    maps\_music::setmusicstate( "WAVE_1" );
+    [[ getFunction( "maps/_music", "WAVE_1" ) ]]();
 
     for ( ;; )
     {
@@ -65,25 +57,24 @@ prototype_round_think()
         level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
         level.round_timer = level.zombie_vars["zombie_round_time"];
 
-        [[ ai_calculate_health ]]();
-        maps\_zombiemode_utility::add_later_round_spawners();
-        [[ chalk_one_up ]]();
-        maps\_zombiemode_powerups::powerup_round_start();
+        [[ getFunction( "maps/_zombiemode_prototype", "ai_calculate_health" ) ]]();
+        [[ getFunction( "maps/_zombiemode_utility", "add_later_round_spawners" ) ]]();
+        [[ getFunction( "maps/_zombiemode_prototype", "chalk_one_up" ) ]]();
+        [[ getFunction( "maps/_zombiemode_powerups", "powerup_round_start" ) ]]();
 
         players = get_players();
-        array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
+        array_thread( players, getFunction( "maps/_zombiemode_blockers", "rebuild_barrier_reward_reset" ) );
 
-        level thread [[ award_grenades_for_survivors ]]();
-        level thread [[ round_spawning ]]();
+        level thread [[ getFunction( "maps/_zombiemode_prototype", "award_grenades_for_survivors" ) ]]();
+        level thread [[ getFunction( "maps/_zombiemode_prototype", "round_spawning" ) ]]();
         
         level notify( "start_of_round" );
-        
-        [[ round_wait ]](); 
+        [[ getFunction( "maps/_zombiemode_prototype", "round_wait" ) ]](); 
         level.first_round = false;
         level notify( "end_of_round" );
 
-        level thread [[ spectators_respawn ]]();
-        level thread [[ chalk_round_hint ]]();
+        level thread [[ getFunction( "maps/_zombiemode_prototype", "spectators_respawn" ) ]]();
+        level thread [[ getFunction( "maps/_zombiemode_prototype", "chalk_round_hint" ) ]]();
 
         wait( level.zombie_vars["zombie_between_round_time"] ); 
 
@@ -106,14 +97,6 @@ prototype_round_think()
 
 asylum_round_think()
 {
-    ai_calculate_health = getFunction( "maps/_zombiemode_asylum", "ai_calculate_health" );
-    chalk_one_up = getFunction( "maps/_zombiemode_asylum", "chalk_one_up" );
-    award_grenades_for_survivors = getFunction( "maps/_zombiemode_asylum", "award_grenades_for_survivors" );
-    round_spawning = getFunction( "maps/_zombiemode_asylum", "round_spawning" );
-    round_wait = getFunction( "maps/_zombiemode_asylum", "round_wait" );
-    spectators_respawn = getFunction( "maps/_zombiemode_asylum", "spectators_respawn" );
-    chalk_round_hint = getFunction( "maps/_zombiemode_asylum", "chalk_round_hint" );
-
     for ( ;; )
     {
         maxreward = 50 * level.round_number;
@@ -124,25 +107,24 @@ asylum_round_think()
         level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
         level.round_timer = level.zombie_vars["zombie_round_time"]; 
 
-        [[ ai_calculate_health ]](); 
-        maps\_zombiemode_utility::add_later_round_spawners();
-        [[ chalk_one_up ]]();
-        maps\_zombiemode_powerups::powerup_round_start();
+        [[ getFunction( "maps/_zombiemode_asylum", "ai_calculate_health" ) ]](); 
+        [[ getFunction( "maps/_zombiemode_utility", "add_later_round_spawners" ) ]]();
+        [[ getFunction( "maps/_zombiemode_asylum", "chalk_one_up" ) ]]();
+        [[ getFunction( "maps/_zombiemode_powerups", "powerup_round_start" ) ]]();
 
         players = get_players();
-        array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
+        array_thread( players, getFunction( "maps/_zombiemode_blockers", "rebuild_barrier_reward_reset" ) );
 
-        level thread [[ award_grenades_for_survivors ]]();
-        level thread [[ round_spawning ]]();
+        level thread [[ getFunction( "maps/_zombiemode_asylum", "award_grenades_for_survivors" ) ]]();
+        level thread [[ getFunction( "maps/_zombiemode_asylum", "round_spawning" ) ]]();
         
         level notify( "start_of_round" );
-        
-        [[ round_wait ]](); 
+        [[ getFunction( "maps/_zombiemode_asylum", "round_wait" ) ]](); 
         level.first_round = false;
         level notify( "end_of_round" );
 
-        level thread [[ spectators_respawn ]]();
-        level thread [[ chalk_round_hint ]]();
+        level thread [[ getFunction( "maps/_zombiemode_asylum", "spectators_respawn" ) ]]();
+        level thread [[ getFunction( "maps/_zombiemode_asylum", "chalk_round_hint" ) ]]();
 
         wait( level.zombie_vars["zombie_between_round_time"] ); 
 
@@ -175,12 +157,6 @@ asylum_round_think()
 
 sumpf_round_think()
 {
-    chalk_one_up = getFunction( "maps/_zombiemode", "chalk_one_up" );
-    award_grenades_for_survivors = getFunction( "maps/_zombiemode", "award_grenades_for_survivors" );
-    round_wait = getFunction( "maps/_zombiemode", "round_wait" );
-    spectators_respawn = getFunction( "maps/_zombiemode", "spectators_respawn" );
-    chalk_round_hint = getFunction( "maps/_zombiemode", "chalk_round_hint" );
-
     for ( ;; )
     {
         maxreward = 50 * level.round_number;
@@ -191,26 +167,24 @@ sumpf_round_think()
         level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
         level.round_timer = level.zombie_vars["zombie_round_time"]; 
         
-        maps\_zombiemode_utility::add_later_round_spawners();
-        [[ chalk_one_up ]]();
-        maps\_zombiemode_powerups::powerup_round_start();
+        [[ getFunction( "maps/_zombiemode_utility", "add_later_round_spawners" ) ]]();
+        [[ getFunction( "maps/_zombiemode", "chalk_one_up" ) ]]();
+        [[ getFunction( "maps/_zombiemode_powerups", "powerup_round_start" ) ]]();
 
         players = get_players();
-        array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
+        array_thread( players, getFunction( "maps/_zombiemode_blockers", "rebuild_barrier_reward_reset" ) );
 
-        level thread [[ award_grenades_for_survivors ]]();
+        level thread [[ getFunction( "maps/_zombiemode", "award_grenades_for_survivors" ) ]]();
         level.round_start_time = getTime();
         level thread [[ level.round_spawn_func ]]();
 
         level notify( "start_of_round" );
-
-        [[ round_wait ]](); 
+        [[ getFunction( "maps/_zombiemode", "round_wait" ) ]](); 
         level.first_round = false;
         level notify( "end_of_round" );
 
-        level thread [[ spectators_respawn ]]();
-        level thread [[ chalk_round_hint ]]();
-
+        level thread [[ getFunction( "maps/_zombiemode", "spectators_respawn" ) ]]();
+        level thread [[ getFunction( "maps/_zombiemode", "chalk_round_hint" ) ]]();
         wait( level.zombie_vars["zombie_between_round_time"] ); 
 
         // here's the difficulty increase over time area
@@ -230,13 +204,6 @@ sumpf_round_think()
 
 factory_round_think()
 {
-    chalk_one_up = getFunction( "maps/_zombiemode", "chalk_one_up" );
-    award_grenades_for_survivors = getFunction( "maps/_zombiemode", "award_grenades_for_survivors" );
-    round_wait = getFunction( "maps/_zombiemode", "round_wait" );
-    spectators_respawn = getFunction( "maps/_zombiemode", "spectators_respawn" );
-    chalk_round_hint = getFunction( "maps/_zombiemode", "chalk_round_hint" );
-    rebuild_barrier_reward_reset = getFunction( "maps/_zombiemode_blockers_new", "rebuild_barrier_reward_reset" );
-
     for ( ;; )
     {
         maxreward = 50 * level.round_number;
@@ -247,27 +214,26 @@ factory_round_think()
         level.zombie_vars["rebuild_barrier_cap_per_round"] = maxreward;
         level.round_timer = level.zombie_vars["zombie_round_time"]; 
 
-        maps\_zombiemode_utility::add_later_round_spawners();
-        [[ chalk_one_up ]]();
-        maps\_zombiemode_powerups::powerup_round_start();
+        [[ getFunction( "maps/_zombiemode_utility", "add_later_round_spawners" ) ]]();
+        [[ getFunction( "maps/_zombiemode", "chalk_one_up" ) ]]();
+        [[ getFunction( "maps/_zombiemode_powerups", "powerup_round_start" ) ]]();
 
         players = get_players();
-        array_thread( players, rebuild_barrier_reward_reset );
-        level thread [[ award_grenades_for_survivors ]]();
+        array_thread( players, getFunction( "maps/_zombiemode_blockers_new", "rebuild_barrier_reward_reset" ) );
 
+        level thread [[ getFunction( "maps/_zombiemode", "award_grenades_for_survivors" ) ]]();
         bbPrint( "zombie_rounds: round %d player_count %d", level.round_number, players.size );
 
         level.round_start_time = getTime();
         level thread [[ level.round_spawn_func ]]();
 
         level notify( "start_of_round" );
-
-        [[ round_wait ]](); 
+        [[ getFunction( "maps/_zombiemode", "round_wait" ) ]](); 
         level.first_round = false;
         level notify( "end_of_round" );
 
-        level thread [[ spectators_respawn ]]();
-        level thread [[ chalk_round_hint ]]();
+        level thread [[ getFunction( "maps/_zombiemode", "spectators_respawn" ) ]]();
+        level thread [[ getFunction( "maps/_zombiemode", "chalk_round_hint" ) ]]();
 
         wait( level.zombie_vars["zombie_between_round_time"] ); 
 

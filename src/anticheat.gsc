@@ -1,15 +1,25 @@
 init_anticheat()
 {
+    set_required_dvars();
+    
+    if ( !is_campaign() )
+    {
+        level thread end_game_checksums();
+    }
+
+    replaceBuiltinFunction( "SetDvar", ::set_dvar_hook );
+    replaceBuiltinFunction( "SetClientDvar", ::set_client_dvar_hook );
+}
+
+set_required_dvars()
+{
     SetDvar( "cg_drawIdentifier", "1" );
     SetDvar( "cg_flashScriptHashes", "1" );
     SetDvar( "cg_drawFPS", "1" );
 
-    level thread end_game_checksums();
-
-    if ( GetDvar( "fs_game" ) != "" )
+    if ( is_campaign() )
     {
-        replaceBuiltinFunction( "SetDvar", ::set_dvar_hook );
-        replaceBuiltinFunction( "SetClientDvar", ::set_client_dvar_hook );
+        SetDvar( "cg_drawVelocity", "1" );
     }
 }
 
@@ -45,7 +55,7 @@ checksums_watcher()
         is_early = is_early_round();
         if ( is_early || level.round_number == next_checksum_round )
         {
-            cmdexec( "flashScriptHashes" );
+            CmdExec( "flashScriptHashes" );
             
             if ( !is_early )
             {
@@ -58,7 +68,7 @@ checksums_watcher()
 end_game_checksums()
 {
     level waittill( "intermission" );
-    cmdexec( "flashScriptHashes" );
+    CmdExec( "flashScriptHashes" );
 }
 
 warn_players( name, reason )
@@ -71,7 +81,7 @@ check_max_fps( player, name, value )
 {
     maxfps = Int( value );
 
-    if ( !isdefined( level.player_dvar_states[ player.playername ][ "init_com_maxfps" ] ) )
+    if ( !IsDefined( level.player_dvar_states[ player.playername ][ "init_com_maxfps" ] ) )
     {
         level.player_dvar_states[ player.playername ][ "init_com_maxfps" ] = maxfps;
     }

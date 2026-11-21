@@ -1,6 +1,5 @@
 #include maps\_utility; 
 #include common_scripts\utility;
-#include maps\_zombiemode_utility;
 
 /*
 
@@ -22,10 +21,7 @@
 
 init()
 {
-    // startup checks:
-    // - don't run on campaign missions, its meant for zombies only
-    // - don't run on strat tester, since it kills the mod's notifies
-    if ( is_campaign() || is_strat_tester() )
+    if ( is_strat_tester() || IsDedicated() )
     {
         return;
     }
@@ -37,10 +33,7 @@ init()
         [[ level_init ]]();
     }
 
-    // setup custom dvars
     thread init_dvars();
-
-    // wait til players have spawned
     level thread on_connect();
 }
 
@@ -60,22 +53,18 @@ on_player_spawned()
     level endon( "intermission" );
     self endon( "disconnect" );
 
-    // watch for banned fps changes
-    // keep the IsBot check though
     if ( !self IsBot() )
     {
         self thread client_dvar_watcher();
         self thread client_dvar_response_watcher();
     }
 
-    // total timer and round timer
     level thread init_hud();
-
     wait 1.5;
     self thread print_watermark_messages();
     
     // toggle flashing of checksums on certain rounds
-    // only do this on stock maps
+    // custom maps flash a ton so don't do this that often
     if ( is_stock_map() )
     {
         level thread checksums_watcher();
