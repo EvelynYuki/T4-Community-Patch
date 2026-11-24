@@ -30,9 +30,37 @@ print_watermark_messages()
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
     messages[ messages.size ] = "backspeed_message";
 
-    if ( GetDvar( "g_fix_tesla_bug" ) == "1" )
+    if ( is_map( "factory" ) )
     {
-        messages[ messages.size ] = "^6Fixed Waffe: ^2Enabled";
+        if ( GetDvar( "g_fix_tesla_bug" ) == "1" )
+        {
+            messages[ messages.size ] = "^6Fixed Waffe: ^2Enabled";
+        }
+        else
+        {
+            messages[ messages.size ] = "^6Fixed Waffe: ^1Disabled";
+        }
+    }
+
+    if ( GetDvar( "print_initial_cycles" ) )
+    {
+        messages[ messages.size ] = "^6First Drop Cycle: ^2" + formatted_powerup_cycle();
+
+        dog_round = level.next_dog_round;
+
+        if ( !IsDefined( dog_round ) )
+        {
+            dog_round = level._next_dog_round;
+        }
+
+        if ( !IsDefined( dog_round ) )
+        {
+            messages[ messages.size ] = "^6First Dog Round: ^1N/A";
+        }
+        else
+        {
+            messages[ messages.size ] = "^6First Dog Round: ^2" + dog_round;
+        }
     }
 
     for ( i = 0; i < messages.size; i++ )
@@ -225,10 +253,10 @@ disable_timers()
 
     if ( GetDvar( "disable_timers" ) == "1" )
     {
-        level.game_timer_hud    destroy_hud();
+        level.game_timer_hud    [[ getFunction( "maps/_zombiemode_utility", "destroy_hud" ) ]]();
         level.game_timer_hud =  undefined;
 
-        level.round_timer_hud   destroy_hud();
+        level.round_timer_hud   [[ getFunction( "maps/_zombiemode_utility", "destroy_hud" ) ]]();
         level.round_timer_hud = undefined;
 
         level notify( "timers_destroyed" );

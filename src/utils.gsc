@@ -134,3 +134,21 @@ array( a, b, c, d, e, f, g, h, i, j, k, l, m, n )
 noop()
 {
 }
+
+formatted_powerup_cycle()
+{
+    cycle = level.zombie_powerup_array;
+    print = "";
+
+    for ( i = 0; i < cycle.size; i++ )
+    {
+        print += cycle[i];
+
+        if ( i != cycle.size - 1 )
+        {
+            print += ", ";
+        }
+    }
+
+    return print;
+}

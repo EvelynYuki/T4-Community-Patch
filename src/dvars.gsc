@@ -27,6 +27,7 @@ register_dvar_tables()
         register_feature_dvar( "display_instas",                    "1",        undefined );
         register_feature_dvar( "display_instas_start",              163,        undefined ); 
         register_feature_dvar( "disable_timers",                    0,          ::disable_timers );
+        register_feature_dvar( "print_initial_cycles",              0,          undefined );
     }
 
     register_feature_dvar( "game_timer_x",                          5,          ::update_timers );
