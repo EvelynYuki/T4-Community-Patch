@@ -1,10 +1,8 @@
-# [DOWNLOAD HERE](https://gitlab.com/-/project/69300023/uploads/3ea0298c3d2a9327a13b219a1f1a19b5/waw-community-patch.gsc)
+# T4-Community-Patch
+Mandatory community patch for playing World at War Zombies competitively.
 
-# WAW-Community-Patch
-The community patch for playing World at War Zombies competitively. This patch is mandatory for all competitive runs.
-
-# Installing
-1. Download the patch from [this link](https://gitlab.com/-/project/69300023/uploads/3ea0298c3d2a9327a13b219a1f1a19b5/waw-community-patch.gsc) or from the blue text above, DO NOT download from anywhere else.
+## Installing
+1. Download `waw-community-patch.gsc` from the [Releases](https://github.com/EvelynYuki/WAW-Community-Patch/releases/latest) page, DO NOT download from anywhere else, and do NOT compile the patch yourself for competitive play.
 2. Navigate to `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp` and place the patch in there.
 
 > [!TIP]
@@ -18,9 +16,9 @@ The community patch for playing World at War Zombies competitively. This patch i
 > [!CAUTION]
 > If the patch gives you an outdated warning message, simply re-open `plutonium.exe` and it will update for you, this is how you should be opening the client every time.
 
-# Features
+## Features
 
-## Fixed Backspeed
+### Fixed Backspeed
 On PC, side to side and backwards movement is slower than moving forwards. This is not the case on console and this feature allows you to fix that.
 
 |       Command       |                       Description                        |
@@ -33,7 +31,7 @@ On PC, side to side and backwards movement is slower than moving forwards. This 
 > 
 > The config is located at `%LocalAppData%\Plutonium\storage\t4\players\profiles\$$$\config.cfg`
 
-## Fixed Waffe
+### Fixed Waffe
 On Der Riese, the Wunderwaffe will bug out your health and is a run ending factor, this feature allows you to fix that.
 
 > [!CAUTION]
@@ -49,10 +47,10 @@ On Der Riese, the Wunderwaffe will bug out your health and is a run ending facto
 > 
 > The config is located at `%LocalAppData%\Plutonium\storage\t4\players\profiles\$$$\config.cfg`
 
-## Insta Rounds Indicator
+### Insta Rounds Indicator
 This allows you to display what the next few insta-kill rounds are on Nacht and Verruckt.
 
-### This does not display non-insta rounds, if nothing comes up then assume it is a non-insta. 
+This does not display non-insta rounds, if nothing comes up then assume it is a non-insta. 
 
 |                Command                |                             Description                             |
 | :-----------------------------------: | :-----------------------------------------------------------------: |
@@ -65,7 +63,7 @@ This allows you to display what the next few insta-kill rounds are on Nacht and 
 > 
 > The config is located at `%LocalAppData%\Plutonium\storage\t4\players\profiles\$$$\config.cfg`
 
-# Configurable Timers
+### Configurable Timers
 You can configure both timers featured in the patch to your liking, such as the colors or positions.
 
 > [!TIP]
@@ -76,7 +74,7 @@ You can configure both timers featured in the patch to your liking, such as the 
 > [!TIP]
 > You can also run the command `disable_timers 1` to disable both timers for the rest of your game, as hud elements contribute to errors.
 
-## Game Timer
+### Game Timer
 
 | Command                                     |                          Description                          |
 | :------------------------------------------ | :-----------------------------------------------------------: |
@@ -90,7 +88,7 @@ You can configure both timers featured in the patch to your liking, such as the 
 | `seta game_timer_g [value]`                 |           Green component of the game timer color.            |
 | `seta game_timer_b [value]`                 |            Blue component of the game timer color.            |
 
-## Round Timer
+### Round Timer
 
 | Command                                      |                          Description                          |
 | :------------------------------------------- | :-----------------------------------------------------------: |
