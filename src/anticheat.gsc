@@ -91,7 +91,7 @@ check_max_fps( player, name, value )
 
         if ( maxfps != initial_max_fps )
         {
-            warn_players( player.playername, "com_maxfps must remain the same for the entire game" );
+            warn_players( player.playername, name + " must remain the same for the entire game" );
         }
     }
 

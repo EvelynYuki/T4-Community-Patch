@@ -9,7 +9,7 @@ client_dvar_watcher()
 
     for ( ;; )
     {
-        wait 15;
+        wait 0.05;
 
         for ( i = 0; i < level.client_dvar_names.size; i++ )
         {
