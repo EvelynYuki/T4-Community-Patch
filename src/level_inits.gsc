@@ -35,9 +35,6 @@ sumpf_init()
 {
     round_think_func = getFunction( "maps/_zombiemode", "round_think" );
     replaceFunc( round_think_func, ::sumpf_round_think );
-
-    dog_rounds_func = getFunction( "maps/_zombiemode_dogs", "dog_round_tracker" );
-    replaceFunc( dog_rounds_func, ::sumpf_dog_round_tracker );
 }
 
 factory_init()
@@ -203,33 +200,6 @@ sumpf_round_think()
 
         level notify( "between_round_over" );
     }
-}
-
-// sumpf's next_dog_round variable is local only, so we have to turn it into a level variable
-sumpf_dog_round_tracker()
-{
-	level.dog_round_count = 1;
-	level._next_dog_round = RandomIntRange( 5, 8 );	
-	sav_func = level.round_spawn_func;
-
-	while ( 1 )
-	{
-		level waittill ( "between_round_over" );
-
-		if ( level.round_number == level._next_dog_round )
-		{
-			sav_func = level.round_spawn_func;
-            [[ getFunction( "maps/_zombiemode_dogs", "dog_round_start" ) ]]();
-			level.round_spawn_func = getFunction( "maps/_zombiemode_dogs", "dog_round_spawning" );
-			level._next_dog_round = level.round_number + RandomIntRange( 4, 6 );
-		}
-		else if ( flag( "dog_round" ) )
-		{
-            [[ getFunction( "maps/_zombiemode_dogs", "dog_round_stop" ) ]]();
-			level.round_spawn_func = sav_func;
-			level.dog_round_count += 1;
-		}			
-	}	
 }
 
 factory_round_think()

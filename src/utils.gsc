@@ -152,3 +152,9 @@ formatted_powerup_cycle()
 
     return print;
 }
+
+is_oldstable()
+{
+    version = GetDvar( "version" );
+    return IsSubStr( version, "-oldstable" );
+}

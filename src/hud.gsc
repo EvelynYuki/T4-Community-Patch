@@ -4,10 +4,8 @@ init_hud()
     create_round_timer_hud();
     update_timers(); // populate timer dvars
 
-    // notify users to update Plutonium because:
-    // - new "dvar_changed" notify is necessary (r5278+)
-    // - new client dvar builtins (r5334+)
-    if ( get_plutonium_version() < 5334 )
+    // notify users to update Plutonium Oldstable because of anticheat removal on the main version.
+    if ( !is_oldstable() )
     {
         create_outdated_hud();
     }
@@ -26,7 +24,7 @@ print_watermark_messages()
     messages = [];
     
     // current version, use this to cross ref the checksum
-    patch_version = "2.9 (DEBUG)";
+    patch_version = "2.9 (BETA)";
     messages[ messages.size ] = "^6WAW Community Patch ^2" + patch_version;
     messages[ messages.size ] = "backspeed_message";
 
@@ -46,20 +44,9 @@ print_watermark_messages()
     {
         messages[ messages.size ] = "^6First Drop Cycle: ^2" + formatted_powerup_cycle();
 
-        dog_round = level.next_dog_round;
-
-        if ( !IsDefined( dog_round ) )
+        if ( IsDefined( level.next_dog_round ) )
         {
-            dog_round = level._next_dog_round;
-        }
-
-        if ( !IsDefined( dog_round ) )
-        {
-            messages[ messages.size ] = "^6First Dog Round: ^1N/A";
-        }
-        else
-        {
-            messages[ messages.size ] = "^6First Dog Round: ^2" + dog_round;
+            messages[ messages.size ] = "^6First Dog Round: ^2" + level.next_dog_round;
         }
     }
 
@@ -71,12 +58,12 @@ print_watermark_messages()
         if ( message == "backspeed_message" )
         {
             set_backspeed();
-            wait 0.85;
+            wait 0.75;
             continue;
         }
         
         self IPrintLn( message );
-        wait 0.85;
+        wait 0.75;
     }
 
     // destroy the array
@@ -112,7 +99,7 @@ create_outdated_hud()
     level.outdated_hud_2.alignY =       "top";
     level.outdated_hud_2.horzAlign =    "center";
     level.outdated_hud_2.vertAlign =    "top";
-    level.outdated_hud_2.label =        "^1Please update to the latest version to continue using the WAW Community Patch.";
+    level.outdated_hud_2.label =        "^1Please switch to the Competitive Launcher to continue playing.";
     level.outdated_hud_2.fontScale =    8;
     level.outdated_hud_2.font =         "default";
     level.outdated_hud_2.foreground =   true;

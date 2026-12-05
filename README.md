@@ -2,16 +2,16 @@
 Mandatory community patch for playing World at War Zombies competitively.
 
 ## Installing
-1. Download `waw-community-patch.gsc` from the [Releases](https://github.com/EvelynYuki/WAW-Community-Patch/releases/latest) page, DO NOT download from anywhere else, and do NOT compile the patch yourself for competitive play.
-2. Navigate to `%LocalAppData%\Plutonium\storage\t4\raw\scripts\sp` and place the patch in there.
+1. Download `waw-community-patch.gsc` from the [Releases](https://github.com/EvelynYuki/T4-Community-Patch/releases/latest) page, DO NOT download from anywhere else, and do NOT compile the patch yourself for competitive play.
+2. Navigate to `%LocalAppData%\Plutonium-oldstable\storage\t4\raw\scripts\sp` and place the patch in there.
 
 > [!TIP]
-> This is a Plutonium only patch, it will not work on Steam.
+> This is a Plutonium only patch, it will not work on Steam. You must use [the competitive version of Plutonium](https://b2.wtf/tools/competitive-launcher).
 
 > [!CAUTION]
 > If you have any other patches in this folder that are not from the Plutonium client, remove them.
 > 
-> If you are not sure about what is custom or not, simply delete the `raw` folder and re-open `plutonium.exe`, it will automatically re-download the necessary files. You will have to re-install the community patch after this.
+> If you are not sure about what is custom or not, simply delete the `raw` folder and re-open the competitive launcher, it will automatically re-download the necessary files. You will have to re-install the community patch after this.
 
 > [!CAUTION]
 > If the patch gives you an outdated warning message, simply re-open `plutonium.exe` and it will update for you, this is how you should be opening the client every time.
@@ -22,7 +22,7 @@ Mandatory community patch for playing World at War Zombies competitively.
 On PC, side to side and backwards movement is slower than moving forwards. This is not the case on console and this feature allows you to fix that.
 
 |       Command       |                       Description                        |
-| :-----------------: | :------------------------------------------------------: |
+| :------------------ | -------------------------------------------------------: |
 | `fixed_backspeed 1` |                 Enables fixed backspeed.                 |
 | `fixed_backspeed 0` | Disables fixed backspeed, restores to vanilla mechanics. |
 
@@ -38,7 +38,7 @@ On Der Riese, the Wunderwaffe will bug out your health and is a run ending facto
 > You must set this before the end of round 1, as the patch will lock this value for the remainder of the game.
 
 |     Command     |            Description            |
-| :-------------: | :-------------------------------: |
+| :-------------- | --------------------------------: |
 | `fixed_waffe 1` | Enables the fixed waffe feature.  |
 | `fixed_waffe 0` | Disables the fixed waffe feature. |
 
@@ -53,7 +53,7 @@ This allows you to display what the next few insta-kill rounds are on Nacht and 
 This does not display non-insta rounds, if nothing comes up then assume it is a non-insta. 
 
 |                Command                |                             Description                             |
-| :-----------------------------------: | :-----------------------------------------------------------------: |
+| :------------------------------------ | ------------------------------------------------------------------: |
 |          `display_instas 1`           |                  Enables the insta-kill indicator.                  |
 |          `display_instas 0`           |                 Disables the insta-kill indicator.                  |
 | `display_instas_start [round_number]` | The round that the insta-kill indicator should start displaying at. |
@@ -77,7 +77,7 @@ You can configure both timers featured in the patch to your liking, such as the 
 ### Game Timer
 
 | Command                                     |                          Description                          |
-| :------------------------------------------ | :-----------------------------------------------------------: |
+| :------------------------------------------ | ------------------------------------------------------------: |
 | `seta game_timer_x [value]`                 |                     Horizontal position.                      |
 | `seta game_timer_y [value]`                 |                      Vertical position.                       |
 | `seta game_timer_horizontal_anchor [value]` | Horizontal anchor, can be used to easily change the position. |
@@ -91,7 +91,7 @@ You can configure both timers featured in the patch to your liking, such as the 
 ### Round Timer
 
 | Command                                      |                          Description                          |
-| :------------------------------------------- | :-----------------------------------------------------------: |
+| :------------------------------------------- | ------------------------------------------------------------: |
 | `seta round_timer_x [value]`                 |                     Horizontal position.                      |
 | `seta round_timer_y [value]`                 |                      Vertical position.                       |
 | `seta round_timer_horizontal_anchor [value]` | Horizontal anchor, can be used to easily change the position. |
