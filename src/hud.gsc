@@ -88,7 +88,7 @@ create_outdated_hud()
     level.outdated_hud.alignY =         "top";
     level.outdated_hud.horzAlign =      "center";
     level.outdated_hud.vertAlign =      "top";
-    level.outdated_hud.label =          "^1Your version of Plutonium is outdated.";
+    level.outdated_hud.label =          "^1Please switch to the Competitive Launcher to continue playing.";
     level.outdated_hud.fontScale =      8;
     level.outdated_hud.font =           "default";
     level.outdated_hud.foreground =     true;
@@ -99,7 +99,7 @@ create_outdated_hud()
     level.outdated_hud_2.alignY =       "top";
     level.outdated_hud_2.horzAlign =    "center";
     level.outdated_hud_2.vertAlign =    "top";
-    level.outdated_hud_2.label =        "^1Please switch to the Competitive Launcher to continue playing.";
+    level.outdated_hud_2.label =        "^1Link: https://b2.wtf/tools/competitive-launcher";
     level.outdated_hud_2.fontScale =    8;
     level.outdated_hud_2.font =         "default";
     level.outdated_hud_2.foreground =   true;
