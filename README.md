@@ -13,9 +13,6 @@ Mandatory community patch for playing World at War Zombies competitively.
 > 
 > If you are not sure about what is custom or not, simply delete the `raw` folder and re-open the competitive launcher, it will automatically re-download the necessary files. You will have to re-install the community patch after this.
 
-> [!CAUTION]
-> If the patch gives you an outdated warning message, simply re-open `plutonium.exe` and it will update for you, this is how you should be opening the client every time.
-
 ## Features
 
 ### Fixed Backspeed
