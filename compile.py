@@ -57,7 +57,7 @@ def gather_source_files():
 def main():
     files = gather_source_files()
     compile_source_files(files, OUTPUT_PATH)
-    copy_to_pluto()
+    # copy_to_pluto()
 
     print(f"Compiled {OUTPUT_NAME}")
 
