@@ -123,27 +123,23 @@ check_fov( player, name, value )
         {
             warn_players( player.playername, name + " must be a value between 1.0-1.8" );
         }
-
-        cg_fov = level.player_dvar_states[ player.playername ][ "cg_fov" ];
-        result = cg_fov * fov;
-
-        if ( result > 120.0 )
-        {
-            warn_players( player.playername, "cg_fov or cg_fovscale must be set lower" );
-        }
     }
 
-    // cg_fov * cg_fovscale will override cg_fovmin if it is lower
-    player_cg_fov = level.player_dvar_states[ player.playername ][ "cg_fov" ];
-    player_cg_fovscale = level.player_dvar_states[ player.playername ][ "cg_fovscale" ];
-
-    if ( name == "cg_fovmin" && ( player_cg_fov * player_cg_fovscale ) < fov )
+    if ( name == "cg_fovmin" )
     {
-        // they might set this higher
         if ( fov > 120.0 )
         {
             warn_players( player.playername, name + " must be a value between 65-120" );
         }
+        return;
+    }
+
+    // Either input can change independently or arrive last during initialization.
+    cg_fov = level.player_dvar_states[ player.playername ][ "cg_fov" ];
+    scale = level.player_dvar_states[ player.playername ][ "cg_fovscale" ];
+    if ( cg_fov * scale > 120.0 )
+    {
+        warn_players( player.playername, "cg_fov or cg_fovscale must be set lower" );
     }
 }
 
