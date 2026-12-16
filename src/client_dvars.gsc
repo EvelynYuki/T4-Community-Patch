@@ -11,49 +11,46 @@ client_dvar_watcher()
     level.player_dvar_states[ self.playername ][ "cg_fov" ] = 0.0;
     level.player_dvar_states[ self.playername ][ "cg_fovscale" ] = 0.0;
 
-    self.client_dvar_seen = [];
-    self thread client_dvar_changes();
-    self thread client_dvar_initial_responses();
+    self.maxfps_seen = false;
+    self thread client_dvar_responses();
+    self thread maxfps_changes();
+    self enableDvarChangedNotify( "com_maxfps" );
+    wait 0.05;
+    self thread read_initial_maxfps();
 
-    // Subscribe before taking the snapshot. Send at most one setup command per frame.
-    for ( i = 0; i < level.client_dvar_names.size; i++ )
+    for ( ;; )
     {
-        self enableDvarChangedNotify( level.client_dvar_names[i] );
-        wait 0.05;
-    }
-
-    // Retry only missing values, never poll an initialized dvar.
-    for ( attempt = 0; attempt < 3; attempt++ )
-    {
-        missing = false;
         for ( i = 0; i < level.client_dvar_names.size; i++ )
         {
             name = level.client_dvar_names[i];
-            if ( !IsDefined( self.client_dvar_seen[name] ) )
+            if ( name != "com_maxfps" )
             {
-                missing = true;
-                self GetClientDvar( name );
+                // Spread requests across frames, including the first pass.
                 wait 0.05;
+                self GetClientDvar( name );
             }
         }
-        if ( !missing )
-        {
-            return;
-        }
-        wait 0.5;
-    }
-
-    for ( i = 0; i < level.client_dvar_names.size; i++ )
-    {
-        name = level.client_dvar_names[i];
-        if ( !IsDefined( self.client_dvar_seen[name] ) )
-        {
-            warn_players( self.playername, "Could not verify " + name );
-        }
+        wait 15;
     }
 }
 
-client_dvar_changes()
+read_initial_maxfps()
+{
+    self endon( "disconnect" );
+    level endon( "intermission" );
+
+    for ( attempt = 0; attempt < 3 && !self.maxfps_seen; attempt++ )
+    {
+        self GetClientDvar( "com_maxfps" );
+        wait 0.5;
+    }
+    if ( !self.maxfps_seen )
+    {
+        warn_players( self.playername, "Could not verify com_maxfps" );
+    }
+}
+
+maxfps_changes()
 {
     self endon( "disconnect" );
     level endon( "intermission" );
@@ -63,8 +60,13 @@ client_dvar_changes()
         self waittill( "dvar_changed", name, value, old_value, being_registered, was_latched );
         name = ToLower( name );
 
+        if ( name != "com_maxfps" )
+        {
+            continue;
+        }
+
         // A change can arrive before the first read establishes the FPS baseline.
-        if ( name == "com_maxfps" && !IsDefined( self.client_dvar_seen[name] ) &&
+        if ( !self.maxfps_seen &&
              IsDefined( old_value ) && ( !IsDefined( being_registered ) || !being_registered ) && old_value != "" )
         {
             self dispatch_client_dvar( name, old_value );
@@ -73,7 +75,7 @@ client_dvar_changes()
     }
 }
 
-client_dvar_initial_responses()
+client_dvar_responses()
 {
     self endon( "disconnect" );
     level endon( "intermission" );
@@ -83,7 +85,7 @@ client_dvar_initial_responses()
         self waittill( "get_client_dvar_response", name, value );
         name = ToLower( name );
         // Never overwrite a newer change with a delayed snapshot or retry.
-        if ( !IsDefined( self.client_dvar_seen[name] ) )
+        if ( name != "com_maxfps" || !self.maxfps_seen )
         {
             self dispatch_client_dvar( name, value );
         }
@@ -98,7 +100,11 @@ dispatch_client_dvar( name, value )
         return;
     }
 
-    self.client_dvar_seen[name] = true;
+    if ( name == "com_maxfps" )
+    {
+        self.maxfps_seen = true;
+    }
+
     callback = data.callback;
     if ( IsDefined( callback ) )
     {
