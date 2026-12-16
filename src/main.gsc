@@ -56,7 +56,6 @@ on_player_spawned()
     if ( !self IsBot() )
     {
         self thread client_dvar_watcher();
-        self thread client_dvar_response_watcher();
     }
 
     level thread init_hud();
